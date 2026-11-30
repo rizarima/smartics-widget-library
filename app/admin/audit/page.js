@@ -2,14 +2,17 @@ import Link from 'next/link';
 import Icon from '@/components/Icon';
 import AuditRow from '@/components/admin/AuditRow';
 import { requireAdmin } from '@/lib/admin';
-import { ENTITY_LABEL } from '@/lib/audit-labels';
-import { ROLE_LABEL } from '@/lib/roles';
+import { ENTITIES, entityLabel } from '@/lib/audit-labels';
+import { roleLabel } from '@/lib/i18n';
+import { getT } from '@/lib/lang';
 
 export const dynamic = 'force-dynamic';
 const PER = 50;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 export default async function AuditTrail({ searchParams }) {
   const { db } = await requireAdmin('/admin/audit');
+  const { lang, t } = getT();
   const entity = searchParams.entity || '', actor = searchParams.actor || '', q = (searchParams.q || '').trim();
   const page = Math.max(1, parseInt(searchParams.page || '1', 10) || 1);
 
@@ -26,31 +29,31 @@ export default async function AuditTrail({ searchParams }) {
 
   return (
     <>
-      <div className="page-head"><div><h1>Audit trail</h1><p>Catatan siapa melakukan apa pada record (user, widget, berita, package, update, profil). Hanya admin dan superadmin yang bisa melihat, dan catatan tidak bisa diubah atau dihapus dari website.</p></div></div>
-      {error && <div className="notice err" style={{ marginBottom: 12 }}>Audit trail belum bisa dibaca: {error.message}. Jalankan ulang <code>supabase/schema.sql</code> di Supabase.</div>}
+      <div className="page-head"><div><h1>{t('a.nav.audit')}</h1><p>{t('a.audit.lead')}</p></div></div>
+      {error && <div className="notice err" style={{ marginBottom: 12 }}><span dangerouslySetInnerHTML={{ __html: t('a.audit.error', { msg: esc(error.message) }) }} /></div>}
       <div className="card">
         <form className="audit-filters" method="get">
-          <select name="entity" defaultValue={entity} aria-label="Jenis record"><option value="">Semua record</option>{Object.entries(ENTITY_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-          <select name="actor" defaultValue={actor} aria-label="Pelaku"><option value="">Semua orang</option>{(people || []).map(p => <option key={p.id} value={p.id}>{p.full_name || p.email} · {ROLE_LABEL[p.role] || p.role}</option>)}</select>
-          <input name="q" defaultValue={q} placeholder="Cari judul, nama, slug…" style={{ flex: 1, minWidth: 160 }} />
-          <button className="btn btn-sm btn-filled"><Icon name="search" size={16} />Terapkan</button>
-          {(entity || actor || q) && <Link className="btn btn-sm btn-text" href="/admin/audit">Reset</Link>}
+          <select name="entity" defaultValue={entity} aria-label={t('a.audit.recordType')}><option value="">{t('a.audit.allRecords')}</option>{ENTITIES.map(k => <option key={k} value={k}>{entityLabel(t, k)}</option>)}</select>
+          <select name="actor" defaultValue={actor} aria-label={t('a.audit.actor')}><option value="">{t('a.audit.allPeople')}</option>{(people || []).map(p => <option key={p.id} value={p.id}>{p.full_name || p.email} · {roleLabel(t, p.role)}</option>)}</select>
+          <input name="q" defaultValue={q} placeholder={t('a.audit.searchPh')} style={{ flex: 1, minWidth: 160 }} />
+          <button className="btn btn-sm btn-filled"><Icon name="search" size={16} />{t('a.apply')}</button>
+          {(entity || actor || q) && <Link className="btn btn-sm btn-text" href="/admin/audit">{t('a.reset')}</Link>}
         </form>
         <div style={{ overflowX: 'auto' }}>
           <table className="table">
-            <thead><tr><th>Waktu (WIB)</th><th>Siapa</th><th>Aksi</th><th>Record</th></tr></thead>
+            <thead><tr><th>{t('a.audit.colTime')}</th><th>{t('a.audit.colWho')}</th><th>{t('a.colAction')}</th><th>{t('a.audit.colRecord')}</th></tr></thead>
             <tbody>
-              {(data || []).map(e => <AuditRow key={e.id} e={e} />)}
-              {!data?.length && <tr><td colSpan={4} className="muted">Belum ada catatan.</td></tr>}
+              {(data || []).map(e => <AuditRow key={e.id} e={e} lang={lang} t={t} />)}
+              {!data?.length && <tr><td colSpan={4} className="muted">{t('a.audit.none')}</td></tr>}
             </tbody>
           </table>
         </div>
         {pages > 1 && (
           <div className="actions" style={{ justifyContent: 'space-between', alignItems: 'center', marginBottom: 0 }}>
-            <span className="muted small">{count} catatan · halaman {page} dari {pages}</span>
+            <span className="muted small">{t('a.audit.pager', { n: count, p: page, pages })}</span>
             <span className="row-actions">
-              {page > 1 && <Link className="btn btn-sm" href={link(page - 1)}>Sebelumnya</Link>}
-              {page < pages && <Link className="btn btn-sm" href={link(page + 1)}>Berikutnya</Link>}
+              {page > 1 && <Link className="btn btn-sm" href={link(page - 1)}>{t('list.prev')}</Link>}
+              {page < pages && <Link className="btn btn-sm" href={link(page + 1)}>{t('list.next')}</Link>}
             </span>
           </div>
         )}

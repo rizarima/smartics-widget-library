@@ -3,11 +3,13 @@ import { useMemo, useState } from 'react';
 import Icon from '../Icon';
 import { startBuild, runBuildBatch, getBuildDownloadUrl, rebuildFromHistory } from '@/lib/build-actions';
 import { BATCH_SIZE } from '@/lib/build-config';
+import { useLang } from '../LangProvider';
+import { fmtDateTimeL } from '@/lib/i18n';
 
-const STATUS_LABEL = { pending: 'Menunggu', building: 'Sedang build', done: 'Siap diunduh', failed: 'Gagal' };
-const fmtDate = d => new Date(d).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+const STATUSES = ['pending', 'building', 'done', 'failed'];
 
 function ProgressBar({ completed, total, startedAt }) {
+  const { t } = useLang();
   const pct = total ? Math.round((completed / total) * 100) : 0;
   const avgMs = completed > 0 ? (Date.now() - startedAt) / completed : null;
   const etaSec = avgMs && completed < total ? Math.round((avgMs * (total - completed)) / 1000) : 0;
@@ -15,7 +17,7 @@ function ProgressBar({ completed, total, startedAt }) {
     <div>
       <div className="progress-track"><div className="progress-fill" style={{ width: pct + '%' }} /></div>
       <p className="muted small" style={{ margin: '6px 0 0' }}>
-        Batch {Math.min(completed, total)} dari {total} ({pct}%){completed < total && etaSec > 0 ? ` — estimasi ${etaSec < 60 ? etaSec + ' detik' : Math.ceil(etaSec / 60) + ' menit'} lagi` : ''}
+        {t('a.build.progress', { a: Math.min(completed, total), b: total, pct })}{completed < total && etaSec > 0 ? (etaSec < 60 ? t('a.build.etaSec', { n: etaSec }) : t('a.build.etaMin', { n: Math.ceil(etaSec / 60) })) : ''}
       </p>
     </div>
   );
@@ -30,6 +32,8 @@ export default function BuildManager({ widgets, packages, partners, builds: init
   const [busy, setBusy] = useState(false);
   const [builds, setBuilds] = useState(initialBuilds);
   const [err, setErr] = useState('');
+  const { lang, t } = useLang();
+  const fmtDate = d => fmtDateTimeL(lang, d);
 
   const filtered = useMemo(() => {
     const ql = q.trim().toLowerCase();
@@ -84,54 +88,54 @@ export default function BuildManager({ widgets, packages, partners, builds: init
 
   return (
     <>
-      <div className="page-head"><div><h1>Build Manager</h1><p>Compile widget ber-watermark untuk partner — setiap SVG disisipi ID tersembunyi sebelum di-zip.</p></div></div>
-      {!hasSecret && <div className="notice warn" style={{ marginBottom: 14 }}><Icon name="warning" size={18} />WATERMARK_SECRET belum diatur di Vercel env — tambahkan dulu (string acak panjang) sebelum build pertama.</div>}
+      <div className="page-head"><div><h1>{t('a.nav.build')}</h1><p>{t('a.build.lead')}</p></div></div>
+      {!hasSecret && <div className="notice warn" style={{ marginBottom: 14 }}><Icon name="warning" size={18} />{t('a.build.noSecret')}</div>}
       {err && <div className="notice err" style={{ marginBottom: 14 }}>{err}</div>}
 
       <div className="card" style={{ marginBottom: 20 }}>
         <div className="actions" style={{ marginTop: 0 }}>
           <select value={partnerId} onChange={e => setPartnerId(e.target.value)} style={{ minWidth: 220 }}>
-            <option value="">Pilih partner…</option>
+            <option value="">{t('a.build.pickPartner')}</option>
             {partners.map(p => <option key={p.id} value={p.id}>{p.full_name || p.email}{p.partner_unique_id ? ` (${p.partner_unique_id})` : ''}</option>)}
           </select>
           <select defaultValue="" onChange={e => pickPackage(e.target.value)} style={{ minWidth: 200 }}>
-            <option value="">Isi dari package…</option>
-            {packages.map(p => <option key={p.id} value={p.id}>{p.name} ({p.widget_slugs.length} widget)</option>)}
+            <option value="">{t('a.build.fromPkg')}</option>
+            {packages.map(p => <option key={p.id} value={p.id}>{t('a.build.pkgOpt', { name: p.name, n: p.widget_slugs.length })}</option>)}
           </select>
-          <input placeholder="Nama paket (opsional, buat catatan)" value={packageName} onChange={e => setPackageName(e.target.value)} style={{ minWidth: 200 }} />
+          <input placeholder={t('a.build.pkgNamePh')} value={packageName} onChange={e => setPackageName(e.target.value)} style={{ minWidth: 200 }} />
         </div>
 
-        <input placeholder="Cari widget…" value={q} onChange={e => setQ(e.target.value)} style={{ marginBottom: 10 }} />
+        <input placeholder={t('a.build.searchPh')} value={q} onChange={e => setQ(e.target.value)} style={{ marginBottom: 10 }} />
         <div className="checks" style={{ maxHeight: 260, overflowY: 'auto', display: 'block' }}>
           {filtered.map(w => (
             <label key={w.slug} style={{ display: 'inline-flex', margin: '2px 4px' }}>
               <input type="checkbox" checked={selected.has(w.slug)} onChange={() => toggle(w.slug)} />{w.name}
             </label>
           ))}
-          {!filtered.length && <span className="muted">Tidak ada widget cocok.</span>}
+          {!filtered.length && <span className="muted">{t('a.build.noMatch')}</span>}
         </div>
 
         <div className="actions" style={{ alignItems: 'center' }}>
           <button className="btn btn-filled" disabled={busy || !partnerId || !selected.size} onClick={start}>
-            <Icon name="lock" size={16} />Mulai Build ({selected.size} widget{selected.size > BATCH_SIZE ? `, ${Math.ceil(selected.size / BATCH_SIZE)} batch` : ''})
+            <Icon name="lock" size={16} />{selected.size > BATCH_SIZE ? t('a.build.startBatches', { n: selected.size, b: Math.ceil(selected.size / BATCH_SIZE) }) : t('a.build.start', { n: selected.size })}
           </button>
-          {selected.size > 0 && <button className="btn btn-text" disabled={busy} onClick={() => setSelected(new Set())}>Kosongkan pilihan</button>}
+          {selected.size > 0 && <button className="btn btn-text" disabled={busy} onClick={() => setSelected(new Set())}>{t('a.build.clear')}</button>}
         </div>
 
         {run && (
           <div className="card-flat" style={{ marginTop: 12 }}>
             <ProgressBar completed={run.completed} total={run.total} startedAt={run.startedAt} />
-            {run.status === 'done' && run.zipUrl && <a className="btn btn-sm btn-filled" href={run.zipUrl} target="_blank" rel="noreferrer" style={{ marginTop: 10 }}><Icon name="download" size={16} />Download ZIP</a>}
-            {run.status === 'failed' && <p className="notice err" style={{ marginTop: 10 }}>Build gagal, lihat pesan error di atas.</p>}
+            {run.status === 'done' && run.zipUrl && <a className="btn btn-sm btn-filled" href={run.zipUrl} target="_blank" rel="noreferrer" style={{ marginTop: 10 }}><Icon name="download" size={16} />{t('a.build.downloadZip')}</a>}
+            {run.status === 'failed' && <p className="notice err" style={{ marginTop: 10 }}>{t('a.build.failed')}</p>}
           </div>
         )}
       </div>
 
       <div className="card">
-        <h2 style={{ marginTop: 0 }}>Riwayat build</h2>
+        <h2 style={{ marginTop: 0 }}>{t('a.build.history')}</h2>
         <div style={{ overflowX: 'auto' }}>
           <table className="table">
-            <thead><tr><th>Waktu</th><th>Partner</th><th>Paket</th><th>Jumlah widget</th><th>Status</th><th>Aksi</th></tr></thead>
+            <thead><tr><th>{t('a.colTime')}</th><th>{t('a.build.colPartner')}</th><th>{t('a.colPackage')}</th><th>{t('a.build.colCount')}</th><th>{t('a.colStatus')}</th><th>{t('a.colAction')}</th></tr></thead>
             <tbody>
               {builds.map(b => (
                 <tr key={b.id}>
@@ -139,14 +143,14 @@ export default function BuildManager({ widgets, packages, partners, builds: init
                   <td>{b.partner_name}<br /><span className="muted small">{b.partner_unique_id}</span></td>
                   <td>{b.package_name || '-'}</td>
                   <td>{b.widget_count}</td>
-                  <td><span className={'chip ' + (b.status === 'done' ? 'ok' : b.status === 'failed' ? 'warn' : '')}>{STATUS_LABEL[b.status] || b.status}</span></td>
+                  <td><span className={'chip ' + (b.status === 'done' ? 'ok' : b.status === 'failed' ? 'warn' : '')}>{STATUSES.includes(b.status) ? t('a.build.st.' + b.status) : b.status}</span></td>
                   <td className="row-actions">
-                    {b.status === 'done' && b.zip_path && <button className="btn btn-sm" onClick={() => download(b.id)}><Icon name="download" size={14} />Unduh</button>}
-                    {b.status === 'done' && !b.zip_path && <button className="btn btn-sm" disabled={busy} onClick={() => rebuild(b.id)}>ZIP sudah expired — Build ulang</button>}
+                    {b.status === 'done' && b.zip_path && <button className="btn btn-sm" onClick={() => download(b.id)}><Icon name="download" size={14} />{t('a.build.download')}</button>}
+                    {b.status === 'done' && !b.zip_path && <button className="btn btn-sm" disabled={busy} onClick={() => rebuild(b.id)}>{t('a.build.expired')}</button>}
                   </td>
                 </tr>
               ))}
-              {!builds.length && <tr><td colSpan={6} className="muted">Belum ada riwayat build.</td></tr>}
+              {!builds.length && <tr><td colSpan={6} className="muted">{t('a.build.none')}</td></tr>}
             </tbody>
           </table>
         </div>
