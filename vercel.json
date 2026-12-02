@@ -1,5 +1,8 @@
 {
+  "functions": {
+    "api/v1/*.go": { "includeFiles": "data/{widgets.json,content.json,svg-shards/**}", "maxDuration": 60 }
+  },
   "crons": [
-    { "path": "/api/cron/cleanup-builds", "schedule": "0 3 * * *" }
+    { "path": "/api/v1/cleanup-builds", "schedule": "0 3 * * *" }
   ]
 }
