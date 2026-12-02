@@ -2,21 +2,23 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Icon from '../Icon';
+import { useLang } from '../LangProvider';
 
 const ITEMS = [
-  ['/admin', 'Ringkasan', 'dashboard'], ['/admin/analytics', 'Analytics', 'eye'], ['/admin/partner', 'User & peran', 'person'], ['/admin/widget', 'Widget', 'widgets'],
-  ['/admin/konten/berita', 'Berita', 'news'], ['/admin/konten/package', 'Package', 'package'], ['/admin/konten/update', 'Update', 'update'], ['/admin/request', 'Request', 'chat'],
-  ['/admin/build', 'Build Manager', 'lock'], ['/admin/trace', 'Trace & Verify', 'search'],
-  ['/admin/audit', 'Audit trail', 'audit'],
+  ['/admin', 'a.nav.home', 'dashboard'], ['/admin/analytics', 'a.nav.analytics', 'eye'], ['/admin/partner', 'a.nav.users', 'person'], ['/admin/widget', 'a.nav.widgets', 'widgets'],
+  ['/admin/konten/berita', 'a.nav.news', 'news'], ['/admin/konten/package', 'a.nav.packages', 'package'], ['/admin/konten/update', 'a.nav.updates', 'update'], ['/admin/request', 'a.nav.requests', 'chat'],
+  ['/admin/build', 'a.nav.build', 'lock'], ['/admin/trace', 'a.nav.trace', 'search'],
+  ['/admin/audit', 'a.nav.audit', 'audit'],
 ];
 
 export default function AdminNav({ pending }) {
   const path = usePathname();
+  const { t } = useLang();
   return (
     <nav className="side">
       {ITEMS.map(([href, label, icon]) => (
         <Link key={href} href={href} className={(href === '/admin' ? path === href : path.startsWith(href)) ? 'on' : ''}>
-          <Icon name={icon} size={18} />{label}{href === '/admin/partner' && pending > 0 && <span className="count">{pending}</span>}
+          <Icon name={icon} size={18} />{t(label)}{href === '/admin/partner' && pending > 0 && <span className="count">{pending}</span>}
         </Link>
       ))}
     </nav>
