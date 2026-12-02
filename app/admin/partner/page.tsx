@@ -12,7 +12,7 @@ export default async function Partners() {
   const { t } = getT();
   const { data } = await db.from('profiles').select('id, email, full_name, company, phone, role, status, avatar_url, created_at, approved_at').order('created_at', { ascending: false });
   // pending partners first, then by role
-  const rows = (data || []).sort((a, b) => ((b.status === 'pending' && b.role === 'partner') - (a.status === 'pending' && a.role === 'partner')) || (ORDER[a.role] ?? 9) - (ORDER[b.role] ?? 9));
+  const rows = (data || []).sort((a, b) => (Number(b.status === 'pending' && b.role === 'partner') - Number(a.status === 'pending' && a.role === 'partner')) || (ORDER[a.role] ?? 9) - (ORDER[b.role] ?? 9));
   return (
     <>
       <div className="page-head"><div><h1>{t('a.nav.users')}</h1><p dangerouslySetInnerHTML={{ __html: t('a.users.lead') + (user.role !== 'superadmin' ? t('a.users.onlySuper') : '') }} /></div></div>

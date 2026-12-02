@@ -9,7 +9,7 @@ const EXT_TYPE = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', svg:
 export const publicImageUrl = path => path ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path.split('/').map(encodeURIComponent).join('/')}` : null;
 
 // the file's real type (some browsers leave file.type empty for svg/avif), or an error text
-export function checkImage(file, { svg = true } = {}) {
+export function checkImage(file: File, { svg = true }: { svg?: boolean } = {}): { error?: string; type?: string; ext?: string } {
   const ext = (file.name.split('.').pop() || '').toLowerCase();
   const type = IMAGE_TYPES[file.type] ? file.type : EXT_TYPE[ext];
   if (!type || (!svg && type === 'image/svg+xml')) return { error: `Format tidak didukung. Pakai ${svg ? IMAGE_HINT : 'PNG, JPG, WEBP, GIF atau AVIF, maksimal 5 MB'}.` };
@@ -18,7 +18,7 @@ export function checkImage(file, { svg = true } = {}) {
 }
 
 // browser: upload to <folder>/<time>-<random>.<ext> with the visitor's own session; Storage rules decide who may write
-export async function uploadImage(db, folder, file, opts) {
+export async function uploadImage(db, folder: string, file: File, opts?: { svg?: boolean }) {
   const c = checkImage(file, opts);
   if (c.error) throw new Error(c.error);
   const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${c.ext}`;

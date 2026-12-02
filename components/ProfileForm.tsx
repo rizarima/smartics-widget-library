@@ -14,7 +14,7 @@ export default function ProfileForm({ user }) {
   const router = useRouter();
   const { t } = useLang();
   const [busy, setBusy] = useState('');
-  const [msg, setMsg] = useState({});
+  const [msg, setMsg] = useState<Record<string, any>>({});
   const [f, setF] = useState({ full_name: user.name === user.email ? '' : user.name, company: user.company || '', phone: user.phone || '' });
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState({ current: '', next: '', again: '' });
@@ -28,7 +28,7 @@ export default function ProfileForm({ user }) {
   const ok = r => { if (!r.ok) throw new Error(r.error); return r; };
 
   const pickPhoto = task('photo', async () => {
-    const input = document.getElementById('photo-input');
+    const input = document.getElementById('photo-input') as HTMLInputElement;
     const file = input.files?.[0];
     input.value = '';
     if (!file) return;

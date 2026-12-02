@@ -1,4 +1,5 @@
 'use server';
+import type { AnyResult } from './types';
 import { revalidatePath } from 'next/cache';
 import contentJson from '@/data/content.json';
 import { supabaseServer, getCurrentUser } from './supabase-server';
@@ -31,7 +32,7 @@ function mustManage(me, t) {
 }
 
 // ---------- partners ----------
-export async function approvePartner(id, origin) {
+export async function approvePartner(id, origin): Promise<AnyResult> {
   try {
     const { db, me } = await admin();
     const { data: p, error } = await db.from('profiles').update({ status: 'approved', approved_at: new Date().toISOString() }).eq('id', id).select('full_name, email, phone').single();
@@ -44,7 +45,7 @@ export async function approvePartner(id, origin) {
   } catch (e) { return fail(e); }
 }
 
-export async function setPartnerStatus(id, status) {
+export async function setPartnerStatus(id, status): Promise<AnyResult> {
   try {
     const { db, me } = await admin();
     if (!['pending', 'approved', 'rejected'].includes(status)) throw new Error('Status tidak dikenal.');
@@ -58,7 +59,7 @@ export async function setPartnerStatus(id, status) {
   } catch (e) { return fail(e); }
 }
 
-export async function setRole(id, role) {
+export async function setRole(id, role): Promise<AnyResult> {
   try {
     const { db, me } = await admin();
     if (!assignableRoles(me.role).includes(role)) throw new Error('Anda tidak bisa memberi peran ini.');
@@ -74,7 +75,7 @@ export async function setRole(id, role) {
 }
 
 // ---------- users (needs SUPABASE_SERVICE_ROLE_KEY) ----------
-export async function createUser(u) {
+export async function createUser(u): Promise<AnyResult> {
   try {
     const { db, me } = await admin();
     if (!u.email || !u.password || u.password.length < 6) throw new Error('Email dan password (minimal 6 karakter) wajib diisi.');
@@ -97,7 +98,7 @@ export async function createUser(u) {
   } catch (e) { return fail(e); }
 }
 
-export async function setUserPassword(id, password) {
+export async function setUserPassword(id, password): Promise<AnyResult> {
   try {
     const { db, me } = await admin();
     if (!password || password.length < 6) throw new Error('Password minimal 6 karakter.');
@@ -110,7 +111,7 @@ export async function setUserPassword(id, password) {
   } catch (e) { return fail(e); }
 }
 
-export async function deleteUser(id) {
+export async function deleteUser(id): Promise<AnyResult> {
   try {
     const { db, me } = await admin();
     if (me.id === id) throw new Error('Tidak bisa menghapus akun sendiri.');
@@ -134,11 +135,11 @@ const FIELDS = {
 };
 
 // item.image_path: a file the browser just uploaded to Storage (<type>/...); item.removeImage: drop the cover
-export async function saveContent(type, item) {
+export async function saveContent(type, item): Promise<AnyResult> {
   try {
     const { db, me } = await admin();
     const table = TYPES[type].table;
-    const row = {};
+    const row: Record<string, any> = {};
     for (const f of FIELDS[table]) if (item[f] !== undefined) row[f] = item[f] === '' ? null : item[f];
     if (!row.date) row.date = new Date().toISOString().slice(0, 10);
     if (table === 'packages') { row.widget_slugs = row.widget_slugs || []; row.count = row.widget_slugs.length; }
@@ -173,7 +174,7 @@ export async function saveContent(type, item) {
   } catch (e) { return fail(e); }
 }
 
-export async function deleteContent(type, id) {
+export async function deleteContent(type, id): Promise<AnyResult> {
   try {
     const { db, me } = await admin();
     const table = TYPES[type].table;
@@ -188,11 +189,11 @@ export async function deleteContent(type, id) {
 }
 
 // copies the sample posts into the database so they can be edited
-export async function importSampleContent(type) {
+export async function importSampleContent(type): Promise<AnyResult> {
   try {
     const { db, me } = await admin();
     const table = TYPES[type].table;
-    const rows = contentJson[table].map(({ id, ...r }) => { const o = { created_by_name: OWNER_NAME }; for (const f of [...FIELDS[table], 'image_url']) if (r[f] !== undefined) o[f] = r[f]; if (table === 'packages') o.count = (o.widget_slugs || []).length; return o; });
+    const rows = contentJson[table].map(({ id, ...r }) => { const o: Record<string, any> = { created_by_name: OWNER_NAME }; for (const f of [...FIELDS[table], 'image_url']) if (r[f] !== undefined) o[f] = r[f]; if (table === 'packages') o.count = (o.widget_slugs || []).length; return o; });
     const { error } = await db.from(table).insert(rows);
     if (error) throw error;
     await audit(db, me, 'content.import', table, null, `${rows.length} contoh bawaan`);
@@ -209,7 +210,7 @@ function cleanProps(list) {
   return list.map(p => ({ name: String(p.name), label: String(p.label ?? p.name), type: p.type ?? null, default: p.default ?? null, desc: String(p.desc ?? '').trim() }));
 }
 
-export async function saveWidget(w) {
+export async function saveWidget(w): Promise<AnyResult> {
   try {
     const { db, me } = await admin();
     if (!w.slug || !w.svg || !/<server[\s>]/.test(w.svg)) throw new Error('File bukan widget SmartICS (tidak ada blok <server>).');
@@ -233,7 +234,7 @@ export async function saveWidget(w) {
 }
 
 // properties of one widget, for the edit dialog
-export async function getWidgetProps(slug) {
+export async function getWidgetProps(slug): Promise<AnyResult> {
   try {
     const { db } = await admin();
     const { data } = await db.from('widgets').select('properties').eq('slug', slug).maybeSingle();
@@ -242,10 +243,10 @@ export async function getWidgetProps(slug) {
 }
 
 // edit name/category/description/properties/hidden of any widget (a bundled one is copied into the database first)
-export async function updateWidgetMeta(slug, patch) {
+export async function updateWidgetMeta(slug, patch): Promise<AnyResult> {
   try {
     const { db, me } = await admin();
-    const clean = {};
+    const clean: Record<string, any> = {};
     for (const k of WIDGET_FIELDS) if (patch[k] !== undefined) clean[k] = patch[k];
     if (clean.properties) clean.properties = cleanProps(clean.properties);
     const stamp = { updated_at: new Date().toISOString(), updated_by: me.id, updated_by_name: me.name };
@@ -264,7 +265,7 @@ export async function updateWidgetMeta(slug, patch) {
     const details = diff(before, clean, ['properties']);
     if (clean.properties) {
       // only the properties whose label or purpose changed
-      const old = new Map((before.properties || []).map(p => [p.name, p]));
+      const old = new Map<any, any>((before.properties || []).map(p => [p.name, p]));
       for (const p of clean.properties) {
         const o = old.get(p.name);
         if (!o || o.label !== p.label || (o.desc || '') !== p.desc) details['properti ' + p.name] = [o ? `${o.label}: ${o.desc || '-'}` : null, `${p.label}: ${p.desc || '-'}`];
@@ -276,7 +277,7 @@ export async function updateWidgetMeta(slug, patch) {
   } catch (e) { return fail(e); }
 }
 
-export async function deleteWidget(slug) {
+export async function deleteWidget(slug): Promise<AnyResult> {
   try {
     const { db, me } = await admin();
     const { data: old } = await db.from('widgets').select('name, file_name').eq('slug', slug).maybeSingle();

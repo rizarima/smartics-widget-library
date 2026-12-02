@@ -1,13 +1,14 @@
 import { ADMIN_D } from './i18n-admin';
+import type { Lang, T, Vars } from './types';
 
 // UI text in Indonesian (default), English and Vietnamese; the visitor's choice is kept in the "lang" cookie
-export const LANGS = [['id', 'ID', 'Bahasa Indonesia'], ['en', 'EN', 'English'], ['vi', 'VI', 'Tiếng Việt']];
-export const DEFAULT_LANG = 'id';
+export const LANGS: [Lang, string, string][] = [['id', 'ID', 'Bahasa Indonesia'], ['en', 'EN', 'English'], ['vi', 'VI', 'Tiếng Việt']];
+export const DEFAULT_LANG: Lang = 'id';
 export const LANG_COOKIE = 'lang';
-export const normLang = l => (LANGS.some(([k]) => k === l) ? l : DEFAULT_LANG);
-const LOCALE = { id: 'id-ID', en: 'en-GB', vi: 'vi-VN' };
+export const normLang = (l?: string | null): Lang => (LANGS.some(([k]) => k === l) ? (l as Lang) : DEFAULT_LANG);
+const LOCALE: Record<Lang, string> = { id: 'id-ID', en: 'en-GB', vi: 'vi-VN' };
 
-const D = {
+const D: Record<string, string[]> = {
   'site.tagline': ['Widget untuk SCADA SmartICS', 'Widgets for SmartICS SCADA', 'Widget cho SCADA SmartICS'],
   'site.desc': ['Library widget SCADA SmartICS: lihat, simulasikan, dan unduh widget.', 'SmartICS SCADA widget library: browse, simulate and download widgets.', 'Thư viện widget SCADA SmartICS: xem, mô phỏng và tải widget.'],
   'nav.dashboard': ['Dashboard', 'Dashboard', 'Trang chủ'],
@@ -174,15 +175,15 @@ Object.assign(D, ADMIN_D);
 const IX = { id: 0, en: 1, vi: 2 };
 
 // t('key', { n: 3 }) in the given language
-export function translator(lang) {
+export function translator(lang?: string | null): T {
   const i = IX[normLang(lang)];
-  return (key, vars) => {
+  return (key: string, vars?: Vars) => {
     let s = D[key] ? D[key][i] ?? D[key][0] : key;
-    if (vars) for (const k in vars) s = s.split('{' + k + '}').join(vars[k]);
+    if (vars) for (const k in vars) s = s.split('{' + k + '}').join(String(vars[k]));
     return s;
   };
 }
-export const fmtDateL = (lang, d) => new Date(d).toLocaleDateString(LOCALE[normLang(lang)], { day: 'numeric', month: 'short', year: 'numeric' });
-export const fmtDateTimeL = (lang, d, opts = { dateStyle: 'medium', timeStyle: 'short' }) => new Date(d).toLocaleString(LOCALE[normLang(lang)], opts);
+export const fmtDateL = (lang: string, d: string | number | Date) => new Date(d).toLocaleDateString(LOCALE[normLang(lang)], { day: 'numeric', month: 'short', year: 'numeric' });
+export const fmtDateTimeL = (lang: string, d: string | number | Date, opts: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' }) => new Date(d).toLocaleString(LOCALE[normLang(lang)], opts);
 // role name as shown in the admin pages
-export const roleLabel = (t, r) => (r ? t('a.role.' + r) : '').replace(/^a\.role\..*$/, r || '');
+export const roleLabel = (t: T, r?: string | null) => (r ? t('a.role.' + r) : '').replace(/^a\.role\..*$/, r || '');

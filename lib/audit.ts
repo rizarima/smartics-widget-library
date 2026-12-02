@@ -2,7 +2,7 @@ import 'server-only';
 import { BUCKET } from './images';
 
 // one row in audit_log; the database fills in the actor's name and role. Never blocks the action itself.
-export async function audit(db, user, action, entity, entityId, summary, details) {
+export async function audit(db: any, user: any, action: string, entity: string, entityId?: unknown, summary?: string | null, details?: Record<string, unknown> | null) {
   if (!db || !user) return;
   try {
     const { error } = await db.from('audit_log').insert({ actor_id: user.id, action, entity, entity_id: entityId == null ? null : String(entityId), summary: summary || null, details: details || null });
@@ -12,8 +12,8 @@ export async function audit(db, user, action, entity, entityId, summary, details
 
 // fields whose value changed, as { field: [before, after] } (long texts shortened)
 const short = v => (typeof v === 'string' && v.length > 300 ? v.slice(0, 300) + '…' : v);
-export function diff(before, after, skip = []) {
-  const out = {};
+export function diff(before: Record<string, any> | null | undefined, after: Record<string, any>, skip: string[] = []) {
+  const out: Record<string, [unknown, unknown]> = {};
   for (const k of Object.keys(after)) {
     if (skip.includes(k)) continue;
     const a = before?.[k] ?? null, b = after[k] ?? null;

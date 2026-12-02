@@ -1,4 +1,5 @@
 'use server';
+import type { AnyResult } from './types';
 import { revalidatePath } from 'next/cache';
 import { supabaseServer, getCurrentUser } from './supabase-server';
 import { publicImageUrl } from './images';
@@ -11,7 +12,7 @@ async function me() {
   return { db: supabaseServer(), u };
 }
 
-export async function updateProfile(f) {
+export async function updateProfile(f): Promise<AnyResult> {
   try {
     const { db, u } = await me();
     const name = String(f.full_name || '').trim();
@@ -26,7 +27,7 @@ export async function updateProfile(f) {
 }
 
 // path: the photo the browser just uploaded to avatar/<user id>/...
-export async function setAvatar(path) {
+export async function setAvatar(path): Promise<AnyResult> {
   try {
     const { db, u } = await me();
     if (!path || !path.startsWith(`avatar/${u.id}/`) || path.includes('..')) throw new Error('Lokasi foto tidak valid.');
@@ -39,7 +40,7 @@ export async function setAvatar(path) {
   } catch (e) { return fail(e); }
 }
 
-export async function removeAvatar() {
+export async function removeAvatar(): Promise<AnyResult> {
   try {
     const { db, u } = await me();
     const { error } = await db.from('profiles').update({ avatar_path: null, avatar_url: null }).eq('id', u.id);
@@ -52,7 +53,7 @@ export async function removeAvatar() {
 }
 
 // called by the browser after a password or email change went through
-export async function logAccountChange(kind, newEmail) {
+export async function logAccountChange(kind: string, newEmail?: string): Promise<AnyResult> {
   try {
     const { db, u } = await me();
     if (kind === 'password') await audit(db, u, 'profile.password', 'profile', u.id, u.name);

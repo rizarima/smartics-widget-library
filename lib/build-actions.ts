@@ -1,4 +1,5 @@
 'use server';
+import type { AnyResult } from './types';
 import JSZip from 'jszip';
 import { supabaseServer, getCurrentUser } from './supabase-server';
 import { isAdminRole } from './roles';
@@ -15,7 +16,7 @@ async function admin() {
 const fail = e => ({ ok: false, error: e?.message || String(e) });
 
 // ---------- partners ----------
-export async function listPartnersForBuild() {
+export async function listPartnersForBuild(): Promise<AnyResult> {
   try {
     const { db } = await admin();
     const { data, error } = await db.from('profiles').select('id, full_name, email, company, status, partner_unique_id').eq('role', 'partner').order('full_name');
@@ -44,7 +45,7 @@ async function getSourceSvg(db, slug) {
 // ---------- build lifecycle ----------
 
 // step 1: create the build row (status 'building') and return how many batches the client should run
-export async function startBuild({ partnerId, packageName, widgetSlugs }) {
+export async function startBuild({ partnerId, packageName, widgetSlugs }): Promise<AnyResult> {
   try {
     const { db, me } = await admin();
     if (!hasWatermarkSecret) throw new Error('WATERMARK_SECRET belum diisi di Vercel env — set dulu sebelum build (lihat catatan di bawah tombol).');
@@ -70,7 +71,7 @@ export async function startBuild({ partnerId, packageName, widgetSlugs }) {
 }
 
 // step 2: process one batch (watermark + minify + upload each SVG as a temp file); call once per batch in order
-export async function runBuildBatch(buildId, batchIndex) {
+export async function runBuildBatch(buildId, batchIndex): Promise<AnyResult> {
   try {
     const { db, me } = await admin();
     const { data: build, error } = await db.from('widget_builds').select('*').eq('id', buildId).maybeSingle();
@@ -130,7 +131,7 @@ async function finalizeBuild(db, me, build) {
 }
 
 // a signed, time-limited download link (bucket is private)
-export async function getBuildDownloadUrl(buildId) {
+export async function getBuildDownloadUrl(buildId): Promise<AnyResult> {
   try {
     const { db } = await admin();
     const { data: build, error } = await db.from('widget_builds').select('zip_path, status, zip_expires_at').eq('id', buildId).maybeSingle();
@@ -143,7 +144,7 @@ export async function getBuildDownloadUrl(buildId) {
   } catch (e) { return fail(e); }
 }
 
-export async function getBuildStatus(buildId) {
+export async function getBuildStatus(buildId): Promise<AnyResult> {
   try {
     const { db } = await admin();
     const { data, error } = await db.from('widget_builds').select('status, completed_batches, total_batches, error_message, zip_path').eq('id', buildId).maybeSingle();
@@ -154,7 +155,7 @@ export async function getBuildStatus(buildId) {
 }
 
 // ---------- history ----------
-export async function listBuilds() {
+export async function listBuilds(): Promise<AnyResult> {
   try {
     const { db } = await admin();
     const { data, error } = await db.from('widget_builds').select('id, partner_name, partner_unique_id, package_name, widget_count, widget_slugs, status, watermark_id, zip_path, zip_expires_at, built_by_name, built_at').order('built_at', { ascending: false }).limit(100);
@@ -164,7 +165,7 @@ export async function listBuilds() {
 }
 
 // repeat a past build (new watermark_id + new zip, same partner/widget list) - used when the old ZIP already expired
-export async function rebuildFromHistory(oldBuildId) {
+export async function rebuildFromHistory(oldBuildId): Promise<AnyResult> {
   try {
     const { db } = await admin();
     const { data: old, error } = await db.from('widget_builds').select('partner_id, package_name, widget_slugs').eq('id', oldBuildId).maybeSingle();
@@ -175,7 +176,7 @@ export async function rebuildFromHistory(oldBuildId) {
 }
 
 // ---------- verify (Trace & Verify tool) ----------
-export async function traceWatermark(svgText) {
+export async function traceWatermark(svgText): Promise<AnyResult> {
   try {
     await admin();
     const { extractWatermarkToken, verifyWatermark } = await import('./watermark');

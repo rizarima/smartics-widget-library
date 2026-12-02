@@ -1,5 +1,5 @@
 // UI text for the /admin pages: [Indonesian, English, Vietnamese]; merged into the main dictionary in lib/i18n.js
-export const ADMIN_D = {
+export const ADMIN_D: Record<string, string[]> = {
   // shared
   'a.title': ['Admin', 'Admin', 'Quản trị'],
   'a.gateTitle': ['Halaman admin', 'Admin page', 'Trang quản trị'],

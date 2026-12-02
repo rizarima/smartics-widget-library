@@ -15,7 +15,7 @@ export default async function AdminAnalytics({ searchParams }) {
   const since30 = new Date(Date.now() - 30 * 864e5).toISOString();
   const loginUser = searchParams.lu || '', dlUser = searchParams.du || '', dlWidget = (searchParams.dw || '').trim();
 
-  const count = async (table, f) => { let q = db.from(table).select('*', { count: 'exact', head: true }); if (f) q = f(q); return (await q).count || 0; };
+  const count = async (table: string, f?: (q: any) => any) => { let q = db.from(table).select('*', { count: 'exact', head: true }); if (f) q = f(q); return (await q).count || 0; };
 
   const [
     loginsTotal, logins30, downloadsTotal, downloads30,
@@ -31,17 +31,17 @@ export default async function AdminAnalytics({ searchParams }) {
     db.from('profiles').select('id, full_name, email, role').order('full_name'),
   ]);
 
-  const peopleById = new Map((people || []).map(p => [p.id, p]));
+  const peopleById = new Map<string, any>((people || []).map(p => [p.id, p]));
   const uniqueLoginUsers = new Set((allLogins || []).map(l => l.user_id)).size;
   const uniqueDownloadUsers = new Set((allDownloads || []).map(d => d.user_id)).size;
 
   // per widget ranking
-  const perWidget = new Map();
+  const perWidget = new Map<any, any>();
   for (const d of allDownloads || []) perWidget.set(d.widget_slug, (perWidget.get(d.widget_slug) || 0) + 1);
   const topWidgets = [...perWidget.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
 
   // per user summary: logins, last login + lokasi, downloads
-  const perUser = new Map();
+  const perUser = new Map<any, any>();
   const touch = id => { if (!perUser.has(id)) perUser.set(id, { logins: 0, downloads: 0, lastLogin: null, lastPlace: null }); return perUser.get(id); };
   for (const l of allLogins || []) { const u = touch(l.user_id); u.logins++; if (!u.lastLogin || l.created_at > u.lastLogin) { u.lastLogin = l.created_at; u.lastPlace = { country: l.country, city: l.city }; } }
   for (const d of allDownloads || []) { const u = touch(d.user_id); u.downloads++; }

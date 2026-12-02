@@ -45,7 +45,7 @@ export default function PartnerTable({ rows, gateway, canManage, me }) {
   const [msg, setMsg] = useState(null);
   const [filter, setFilter] = useState('all');
   const [adding, setAdding] = useState(false);
-  const run = (fn, after) => start(async () => { const r = await fn(); if (!r.ok) setMsg({ err: r.error }); else { after?.(r); router.refresh(); } });
+  const run = (fn: () => Promise<any>, after?: (r?: any) => void) => start(async () => { const r = await fn(); if (!r.ok) setMsg({ err: r.error }); else { after?.(r); router.refresh(); } });
 
   const approve = p => run(() => approvePartner(p.id, location.origin), r => setMsg(r.sent
     ? { ok: t('a.users.approvedSent', { name: p.full_name, phone: p.phone }) }

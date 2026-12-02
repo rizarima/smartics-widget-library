@@ -2,8 +2,8 @@
 // Supports v-bind:*, v-if/v-show/v-else, v-on:click and {{ }} text, which is what the widgets use.
 
 const GLOBALS = new Set(['Math', 'Number', 'String', 'Boolean', 'JSON', 'Date', 'Array', 'Object', 'parseInt', 'parseFloat', 'isNaN', 'isFinite', 'Infinity', 'NaN', 'undefined', 'console', 'Intl', 'Symbol', 'Map', 'Set']);
-const cache = new Map();
-function compile(src, stmt) {
+const cache = new Map<any, any>();
+function compile(src: string, stmt?: boolean) {
   const k = (stmt ? 's:' : 'e:') + src;
   if (cache.has(k)) return cache.get(k);
   let f = null;
@@ -68,7 +68,7 @@ export function formatParam(p) {
   return String(p.value ?? '');
 }
 
-export function mountWidget(host, text, { onClick } = {}) {
+export function mountWidget(host, text, { onClick }: { onClick?: () => void } = {}) {
   host.innerHTML = '';
   const xml = new DOMParser().parseFromString(text, 'image/svg+xml');
   if (xml.getElementsByTagName('parsererror').length) { host.textContent = 'SVG tidak valid'; return null; }

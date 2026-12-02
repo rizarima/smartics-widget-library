@@ -16,7 +16,7 @@ async function fromDb(run) {
 
 // bundled widgets + widgets uploaded by the admin (a database row replaces the bundled one with the same slug)
 export const allWidgets = cache(async (includeHidden = false) => {
-  const map = new Map(widgetsJson.map(w => [w.slug, { ...w, source: 'bawaan', thumb: `/previews/${w.slug}.svg` }]));
+  const map = new Map<any, any>(widgetsJson.map(w => [w.slug, { ...w, source: 'bawaan', thumb: `/previews/${w.slug}.svg` }]));
   const r = await fromDb(db => db.from('widgets').select(META));
   for (const w of r?.data || []) map.set(w.slug, { ...w, source: map.has(w.slug) ? 'diubah' : 'upload', thumb: `/api/widgets/${w.slug}/preview?v=${encodeURIComponent(w.updated_at || '')}` });
   return [...map.values()].filter(w => includeHidden || !w.hidden).sort(byNewest);
@@ -54,7 +54,7 @@ export async function getBundledSvg(slug) {
 
 export async function getStats() {
   const rows = await allWidgets();
-  const perCat = {};
+  const perCat: Record<string, any> = {};
   rows.forEach(w => w.categories.forEach(c => (perCat[c] = (perCat[c] || 0) + 1)));
   return { total: rows.length, perCat };
 }

@@ -102,7 +102,7 @@ export default function WidgetAdmin({ widgets, me }) {
   const [src, setSrc] = useState('all');
   const [edit, setEdit] = useState(null);
   const { t } = useLang();
-  const existing = useMemo(() => new Map(widgets.map(w => [w.slug, w])), [widgets]);
+  const existing = useMemo(() => new Map<any, any>(widgets.map(w => [w.slug, w])), [widgets]);
 
   const onFiles = async files => {
     const out = [];

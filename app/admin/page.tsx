@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export default async function AdminHome() {
   const { db } = await requireAdmin();
   const { lang, t } = getT();
-  const count = async (t, f) => { let q = db.from(t).select('*', { count: 'exact', head: true }); if (f) q = f(q); return (await q).count || 0; };
+  const count = async (t: string, f?: (q: any) => any) => { let q = db.from(t).select('*', { count: 'exact', head: true }); if (f) q = f(q); return (await q).count || 0; };
   const since = new Date(Date.now() - 30 * 864e5).toISOString();
   const [pending, partners, requests, downloads, widgets, recent, activity] = await Promise.all([
     count('profiles', q => q.eq('role', 'partner').eq('status', 'pending')),

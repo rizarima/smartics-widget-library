@@ -17,7 +17,7 @@ function translations(svg) {
 
 function makeParam(name, s, label) {
   const numeric = s.mode === 'number';
-  const v = numeric ? Number(s.value) : !!s.value;
+  const v: any = numeric ? Number(s.value) : !!s.value;
   let f = { fhihi: false, fhi: false, flo: false, flolo: false };
   if (s.alarm === 'auto') {
     if (numeric) f = { fhihi: v >= LIMITS.hihi, fhi: v >= LIMITS.hi && v < LIMITS.hihi, flo: v <= LIMITS.lo && v > LIMITS.lolo, flolo: v <= LIMITS.lolo };
@@ -92,7 +92,7 @@ export default function Simulator({ svg, name, labels = {} }) {
               {s.mode === 'number' ? (
                 <div className="ctl"><span>{t('sim.value')}</span><span><input type="range" min="0" max="100" value={s.value} onChange={e => setS(d.name, 'value', +e.target.value)} /> {s.value}</span></div>
               ) : (
-                <div className="ctl"><span>{t('sim.value')}</span><div className="seg">{d.name === 'autoManual' ? [[1, 'Auto'], [0, 'Manual']].map(([x, l]) => <button key={l} className={!!s.value === !!x ? 'on' : ''} onClick={() => setS(d.name, 'value', x)}>{l}</button>) : [[true, 'ON'], [false, 'OFF']].map(([x, l]) => <button key={l} className={s.value === x ? 'on' : ''} onClick={() => setS(d.name, 'value', x)}>{l}</button>)}</div></div>
+                <div className="ctl"><span>{t('sim.value')}</span><div className="seg">{d.name === 'autoManual' ? ([[1, 'Auto'], [0, 'Manual']] as [number, string][]).map(([x, l]) => <button key={l} className={!!s.value === !!x ? 'on' : ''} onClick={() => setS(d.name, 'value', x)}>{l}</button>) : ([[true, 'ON'], [false, 'OFF']] as [boolean, string][]).map(([x, l]) => <button key={l} className={s.value === x ? 'on' : ''} onClick={() => setS(d.name, 'value', x)}>{l}</button>)}</div></div>
               )}
               {i === 0 && (
                 <>

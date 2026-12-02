@@ -63,13 +63,13 @@ function ImageField({ edit, setEdit }) {
 export default function ContentAdmin({ type, label, items, widgets, openNew }) {
   const router = useRouter();
   const [busy, start] = useTransition();
-  const [edit, setEdit] = useState(openNew ? { date: today(), widget_slugs: [] } : null);
+  const [edit, setEdit] = useState<Record<string, any> | null>(openNew ? { date: today(), widget_slugs: [] } : null);
   const [err, setErr] = useState('');
   const isPkg = type === 'package';
   const { t } = useLang();
   const low = label.toLowerCase();
   const set = k => e => setEdit({ ...edit, [k]: e.target.value });
-  const run = (fn, after) => start(async () => { const r = await fn(); if (!r.ok) setErr(r.error); else { setErr(''); after?.(); router.refresh(); } });
+  const run = (fn: () => Promise<any>, after?: (r?: any) => void) => start(async () => { const r = await fn(); if (!r.ok) setErr(r.error); else { setErr(''); after?.(); router.refresh(); } });
   // upload the new cover first; if saving the post fails, the uploaded file is removed again
   const save = () => start(async () => {
     const { _file, _preview, _remove, image_url, image_path, ...item } = edit;
