@@ -18,7 +18,7 @@ async function fromDb(run) {
 export const allWidgets = cache(async (includeHidden = false) => {
   const map = new Map<any, any>(widgetsJson.map(w => [w.slug, { ...w, source: 'bawaan', thumb: `/previews/${w.slug}.svg` }]));
   const r = await fromDb(db => db.from('widgets').select(META));
-  for (const w of r?.data || []) map.set(w.slug, { ...w, source: map.has(w.slug) ? 'diubah' : 'upload', thumb: `/api/widgets/${w.slug}/preview?v=${encodeURIComponent(w.updated_at || '')}` });
+  for (const w of r?.data || []) map.set(w.slug, { ...w, source: map.has(w.slug) ? 'diubah' : 'upload', thumb: `/api/v1/preview?slug=${encodeURIComponent(w.slug)}&v=${encodeURIComponent(w.updated_at || '')}` });
   return [...map.values()].filter(w => includeHidden || !w.hidden).sort(byNewest);
 });
 

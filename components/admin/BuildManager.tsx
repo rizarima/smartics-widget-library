@@ -1,7 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import Icon from '../Icon';
-import { startBuild, runBuildBatch, getBuildDownloadUrl, rebuildFromHistory } from '@/lib/build-actions';
+import { startBuild, runBuildBatch, getBuildDownloadUrl, rebuildFromHistory } from '@/lib/api';
 import { BATCH_SIZE } from '@/lib/build-config';
 import { useLang } from '../LangProvider';
 import { fmtDateTimeL } from '@/lib/i18n';
@@ -26,7 +26,7 @@ function ProgressBar({ completed, total, startedAt }) {
 export default function BuildManager({ widgets, packages, partners, builds: initialBuilds, hasSecret }) {
   const [partnerId, setPartnerId] = useState('');
   const [packageName, setPackageName] = useState('');
-  const [selected, setSelected] = useState(new Set());
+  const [selected, setSelected] = useState<Set<string>>(new Set());
   const [q, setQ] = useState('');
   const [run, setRun] = useState(null); // { buildId, total, completed, status, error, startedAt, zipUrl }
   const [busy, setBusy] = useState(false);

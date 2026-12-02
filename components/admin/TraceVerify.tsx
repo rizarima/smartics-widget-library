@@ -1,7 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
 import Icon from '../Icon';
-import { traceWatermark } from '@/lib/build-actions';
+import { traceWatermark } from '@/lib/api';
 import { useLang } from '../LangProvider';
 import { fmtDateTimeL } from '@/lib/i18n';
 

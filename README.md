@@ -2,15 +2,28 @@
 
 Website katalog widget SCADA SmartICS: dashboard, daftar widget (50 per halaman, filter kategori, pencarian), detail widget dengan simulasi langsung, tombol Request ke WhatsApp, serta login member / daftar partner untuk download.
 
-Dibuat dengan Next.js 14 (App Router) dan Supabase (database + login). Tanpa Supabase pun website tetap jalan memakai data bawaan di folder `data/`, hanya login dan download yang nonaktif.
+Dibuat dengan **TypeScript** (React / Next.js 14, App Router) untuk frontend, **Go** untuk backend (Vercel Go Functions di folder `api/v1`, kode bersama di `backend/swl`), dan Supabase (database + login + storage). Tanpa Supabase pun website tetap jalan memakai data bawaan di folder `data/`, hanya login dan download yang nonaktif.
 
 ## Jalankan di komputer
+
+Perlu Node.js 20+ dan Go 1.22+.
 
 ```bash
 npm install
 cp .env.example .env.local   # isi kunci Supabase (opsional)
-npm run dev                  # buka http://localhost:3000
+npm run dev:api              # terminal 1: backend Go di http://localhost:8080 (baca env dari shell, mis. `set -a; . ./.env.local; set +a`)
+npm run dev                  # terminal 2: buka http://localhost:3000 (permintaan /api/v1/* diteruskan ke backend Go)
 ```
+
+Cek kode: `npm run typecheck` (TypeScript) dan `npm run test:api` (Go).
+
+## Struktur
+
+| Bagian | Bahasa | Lokasi |
+|---|---|---|
+| Halaman, komponen, tampilan | TypeScript (React / Next.js) | `app/`, `components/`, `lib/` |
+| API backend: admin, Build Manager & watermark, Trace & Verify, profil, download, preview, request, login log, cron | Go | `api/v1/*.go` (satu file = satu Vercel Function), `backend/swl/` (logika bersama) |
+| Database, login, file | Supabase | `supabase/schema.sql` |
 
 ## Deploy ke Vercel (bisa diakses siapa saja)
 
@@ -20,7 +33,7 @@ npm run dev                  # buka http://localhost:3000
    - Authentication → URL Configuration → Site URL: isi alamat Vercel nanti (mis. `https://smartics-widget-library.vercel.app`).
 2. **Isi database** (opsional): widget otomatis diambil dari data bawaan di repo selama tabel `widgets` masih kosong, jadi langkah ini boleh dilewati. Kalau ingin mengelola widget dari Supabase, jalankan `npm run seed` (perlu Node.js 20+ dan `.env.local`).
 3. **GitHub**: push folder ini ke repository GitHub.
-4. **Vercel**: Add New → Project → pilih repository → Environment Variables: `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` → Deploy.
+4. **Vercel**: Add New → Project → pilih repository → Environment Variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `WATERMARK_SECRET` (opsional `FONNTE_TOKEN`, `ADMIN_WHATSAPP`, `CRON_SECRET`) → Deploy. Vercel otomatis membangun frontend Next.js dan fungsi Go di `api/v1` sekaligus.
 
 ## Akun & peran
 
@@ -45,4 +58,4 @@ npm run dev                  # buka http://localhost:3000
 
 ## Catatan keamanan
 
-Download dicek di server (harus login). Simulasi di halaman detail tetap memuat SVG widget di browser, jadi orang yang paham teknis masih bisa menyalinnya dari situ.
+Download dicek di backend Go (harus login). Simulasi di halaman detail tetap memuat SVG widget di browser, jadi orang yang paham teknis masih bisa menyalinnya dari situ.

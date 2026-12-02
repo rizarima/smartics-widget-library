@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { WHATSAPP } from "@/lib/site";
 import Icon from "./Icon";
 import { useLang } from "./LangProvider";
+import { logWidgetRequest } from "@/lib/api";
 
 export default function RequestButton({ slug, name }) {
   const { t } = useLang();
@@ -15,7 +16,7 @@ export default function RequestButton({ slug, name }) {
     const text = t('req.msg', { name: f.name, email: f.email, company: f.company, w: name, slug });
     // the window must open inside the click, before any await, or the browser blocks it
     window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-    fetch('/api/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, slug }) }).catch(() => {});
+    logWidgetRequest({ ...f, slug }).catch(() => {});
     setOpen(false);
   };
 

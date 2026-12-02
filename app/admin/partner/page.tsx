@@ -1,6 +1,5 @@
 import { requireAdmin } from '@/lib/admin';
 import PartnerTable from '@/components/admin/PartnerTable';
-import { hasServiceKey } from '@/lib/supabase-admin';
 import { getT } from '@/lib/lang';
 
 export const dynamic = 'force-dynamic';
@@ -16,7 +15,7 @@ export default async function Partners() {
   return (
     <>
       <div className="page-head"><div><h1>{t('a.nav.users')}</h1><p dangerouslySetInnerHTML={{ __html: t('a.users.lead') + (user.role !== 'superadmin' ? t('a.users.onlySuper') : '') }} /></div></div>
-      <PartnerTable rows={rows} gateway={!!process.env.FONNTE_TOKEN} canManage={hasServiceKey} me={{ id: user.id, role: user.role }} />
+      <PartnerTable rows={rows} gateway={!!process.env.FONNTE_TOKEN} canManage={!!process.env.SUPABASE_SERVICE_ROLE_KEY} me={{ id: user.id, role: user.role }} />
     </>
   );
 }

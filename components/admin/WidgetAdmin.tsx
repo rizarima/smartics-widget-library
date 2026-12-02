@@ -3,7 +3,7 @@ import { useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Icon from '../Icon';
-import { saveWidget, updateWidgetMeta, deleteWidget, getWidgetProps } from '@/lib/admin-actions';
+import { saveWidget, updateWidgetMeta, deleteWidget, getWidgetProps } from '@/lib/api';
 import PropsEditor, { missingDesc } from './PropsEditor';
 import { CATEGORIES } from '@/lib/site';
 import { useLang } from '../LangProvider';

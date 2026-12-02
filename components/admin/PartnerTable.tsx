@@ -2,7 +2,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Icon from '../Icon';
-import { approvePartner, setPartnerStatus, setRole, createUser, setUserPassword, deleteUser } from '@/lib/admin-actions';
+import { approvePartner, setPartnerStatus, setRole, createUser, setUserPassword, deleteUser } from '@/lib/api';
 import { ROLES, assignableRoles, canManageAccount } from '@/lib/roles';
 import { useLang } from '../LangProvider';
 import { roleLabel, fmtDateL } from '@/lib/i18n';

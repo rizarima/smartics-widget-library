@@ -21,7 +21,7 @@ export async function generateMetadata({ params }) {
 }
 
 function DownloadArea({ user, slug, t }) {
-  if (canDownload(user)) return <a className="btn btn-filled" href={`/api/widgets/${slug}/download`}><Icon name="download" size={18} />{t('w.download')}</a>;
+  if (canDownload(user)) return <a className="btn btn-filled" href={`/api/v1/download?slug=${encodeURIComponent(slug)}`}><Icon name="download" size={18} />{t('w.download')}</a>;
   if (user) return <span className="btn btn-tonal" aria-disabled="true"><Icon name="hourglass" size={18} />{t('w.waiting')}</span>;
   return <Link className="btn btn-filled" href={`/login?next=/widgets/${slug}`}><Icon name="lock" size={18} />{t('w.loginToDownload')}</Link>;
 }

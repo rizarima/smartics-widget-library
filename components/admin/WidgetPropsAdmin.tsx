@@ -3,7 +3,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Icon from '../Icon';
 import PropsEditor, { missingDesc } from './PropsEditor';
-import { updateWidgetMeta } from '@/lib/admin-actions';
+import { updateWidgetMeta } from '@/lib/api';
 import { useLang } from '../LangProvider';
 
 // on the widget detail page, for admins: edit the label and purpose of every property in place

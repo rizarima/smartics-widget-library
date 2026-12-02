@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabaseBrowser } from '@/lib/supabase-browser';
 import { useLang } from './LangProvider';
+import { logLogin, notifyPartnerRegistered } from '@/lib/api';
 
 const KNOWN = ['Invalid login credentials', 'User already registered', 'Email not confirmed', 'email rate limit exceeded'];
 
@@ -27,13 +28,13 @@ export default function AuthForm({ mode, next, enabled }) {
     });
     if (res.error) return setState({ busy: false, err: KNOWN.includes(res.error.message) ? t('auth.err.' + res.error.message) : res.error.message, ok: '' });
     if (mode === 'register') {
-      fetch('/api/partner-registered', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: f.email }) }).catch(() => {});
+      notifyPartnerRegistered().catch(() => {});
       if (!res.data.session) return setState({ busy: false, err: '', ok: t('auth.checkEmail') });
       router.push('/menunggu');
       router.refresh();
       return;
     }
-    if (mode === 'login') fetch('/api/login-log', { method: 'POST' }).catch(() => {});
+    if (mode === 'login') logLogin().catch(() => {});
     router.push(next);
     router.refresh();
   };

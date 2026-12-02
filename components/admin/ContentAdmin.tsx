@@ -3,7 +3,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Icon from '../Icon';
-import { saveContent, deleteContent, importSampleContent } from '@/lib/admin-actions';
+import { saveContent, deleteContent, importSampleContent } from '@/lib/api';
 import { CATEGORIES } from '@/lib/site';
 import { supabaseBrowser } from '@/lib/supabase-browser';
 import { useLang } from '../LangProvider';

@@ -5,7 +5,7 @@ import Icon from './Icon';
 import { useLang } from './LangProvider';
 import { supabaseBrowser } from '@/lib/supabase-browser';
 import { BUCKET, IMAGE_TYPES, MAX_IMAGE_BYTES, uploadImage } from '@/lib/images';
-import { updateProfile, setAvatar, removeAvatar, logAccountChange } from '@/lib/profile-actions';
+import { updateProfile, setAvatar, removeAvatar, logAccountChange } from '@/lib/api';
 
 const PHOTO_ACCEPT = '.png,.jpg,.jpeg,.webp,.gif,.avif,image/png,image/jpeg,image/webp,image/gif,image/avif';
 const Msg = ({ m }) => (m?.err ? <div className="notice err">{m.err}</div> : m?.ok ? <div className="notice ok">{m.ok}</div> : null);
