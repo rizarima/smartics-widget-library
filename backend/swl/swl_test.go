@@ -86,3 +86,15 @@ func TestDiff(t *testing.T) {
 		t.Fatalf("Diff = %v", d)
 	}
 }
+
+// The bundled data must come from the embedded files, not the working directory:
+// on Vercel the data/ folder is not next to the function binary.
+func TestBundledDataEmbedded(t *testing.T) {
+	t.Setenv("SWL_DATA_DIR", "")
+	if BundledWidget("conveyor") == nil || BundledSvg("conveyor") == "" {
+		t.Fatal("conveyor not found in embedded data")
+	}
+	if len(SampleContent("news")) == 0 {
+		t.Fatal("no embedded sample news")
+	}
+}

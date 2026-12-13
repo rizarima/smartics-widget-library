@@ -27,7 +27,7 @@ func LoginLog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	country, city := Geo(r)
-	_, err := u.DB().Insert("login_log", Row{"user_id": u.ID, "user_name": u.Name, "email": u.Email, "role": u.Role, "country": country, "city": city})
+	err := u.DB().InsertQuiet("login_log", Row{"user_id": u.ID, "user_name": u.Name, "email": u.Email, "role": u.Role, "country": country, "city": city})
 	if err != nil {
 		log.Println("login-log:", err)
 	}
@@ -59,7 +59,7 @@ func WidgetRequest(w http.ResponseWriter, r *http.Request) {
 		if tok := accessToken(r); tok != "" {
 			db = UserDB(tok)
 		}
-		if _, err := db.Insert("widget_requests", Row{"widget_slug": clip(a.Str("slug")), "name": clip(a.Str("name")), "email": clip(a.Str("email")), "company": clip(a.Str("company"))}); err != nil {
+		if err := db.InsertQuiet("widget_requests", Row{"widget_slug": clip(a.Str("slug")), "name": clip(a.Str("name")), "email": clip(a.Str("email")), "company": clip(a.Str("company"))}); err != nil {
 			log.Println("request:", err)
 		}
 	}
@@ -106,7 +106,7 @@ func WidgetDownload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	country, city := Geo(r)
-	if _, err := db.Insert("downloads", Row{"widget_slug": slug, "user_id": u.ID, "country": country, "city": city}); err != nil {
+	if err := db.InsertQuiet("downloads", Row{"widget_slug": slug, "user_id": u.ID, "country": country, "city": city}); err != nil {
 		log.Println("download log:", err)
 	}
 	file = strings.ReplaceAll(firstNonEmpty(file, slug+".svg"), `"`, "")
