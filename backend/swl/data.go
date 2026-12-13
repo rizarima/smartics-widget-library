@@ -6,6 +6,8 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
+
+	bundleddata "github.com/rizarima/smartics-widget-library/data"
 )
 
 // buckets and limits shared with the website (lib/images.ts, lib/build-config.ts)
@@ -23,23 +25,16 @@ const (
 // ContentTables maps the URL type to its table (berita -> news, ...).
 var ContentTables = map[string]string{"berita": "news", "package": "packages", "update": "updates"}
 
-// the files in data/ are bundled with the functions (see "includeFiles" in vercel.json)
-func dataPath(name string) string {
-	dirs := []string{os.Getenv("SWL_DATA_DIR"), "data", "../data", "../../data", "/var/task/data"}
-	for _, d := range dirs {
-		if d == "" {
-			continue
-		}
-		p := filepath.Join(d, name)
-		if _, err := os.Stat(p); err == nil {
-			return p
-		}
-	}
-	return filepath.Join("data", name)
-}
-
+// the files in data/ are embedded in every Go function (data/embed.go); SWL_DATA_DIR, if set,
+// reads them from disk instead (handy while editing the JSON locally).
 func readJSON(name string, out any) error {
-	b, err := os.ReadFile(dataPath(name))
+	var b []byte
+	var err error
+	if d := os.Getenv("SWL_DATA_DIR"); d != "" {
+		b, err = os.ReadFile(filepath.Join(d, name))
+	} else {
+		b, err = bundleddata.FS.ReadFile(name)
+	}
 	if err != nil {
 		return err
 	}

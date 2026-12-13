@@ -173,6 +173,13 @@ func (db *DB) Insert(table string, rows any) ([]Row, error) {
 	return db.write("POST", "/rest/v1/"+table, rows, "return=representation")
 }
 
+// InsertQuiet inserts without reading the row back, for log tables whose SELECT policy
+// is admin-only (return=representation would then fail with an RLS error).
+func (db *DB) InsertQuiet(table string, rows any) error {
+	_, err := db.write("POST", "/rest/v1/"+table, rows, "return=minimal")
+	return err
+}
+
 // Upsert inserts or replaces by primary key.
 func (db *DB) Upsert(table string, rows any) ([]Row, error) {
 	return db.write("POST", "/rest/v1/"+table, rows, "return=representation,resolution=merge-duplicates")
