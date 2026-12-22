@@ -1,16 +1,21 @@
 // Who is signed in: the SmartICS account plus the person's row in swl_users (role in the library, name, photo).
-import { currentSxUser, sxLogout } from './sx';
+import { currentSxUser, sxLogout, type SxUser } from './sx';
+import { loadConnection } from './connection';
 import { DEFS, clean, fileUrl, forget, insertRow, log, now, oneRow, toDb, uid, updateRow, Conflict } from './db';
 
 export interface Me { id: string; email: string; name: string; company: string; phone: string; role: string; status: string; avatar: string | null; avatarPath: string | null; loginName: string; smarticsRole: string; rev: string }
 let me: Me | null = null;
 export const getMe = () => me;
+let account: SxUser | null = null;
+/** the SmartICS account, known even while the database is not set up yet */
+export const getAccount = () => account;
 
 const U = DEFS.profiles;
 /** reads the SmartICS session and the library profile; makes the profile on the first visit */
 export async function loadMe(): Promise<Me | null> {
-  const sx = await currentSxUser();
+  const sx = account = await currentSxUser();
   if (!sx) return (me = null);
+  await loadConnection();
   const key = clean(sx.name.trim().toLowerCase(), 100)!;
   let p = await oneRow('profiles', key);
   if (!p) {
@@ -44,5 +49,5 @@ function noteVisit(u: Me) {
 export async function signOut() {
   await sxLogout();
   try { sessionStorage.removeItem('swl-visit'); } catch { /* ignore */ }
-  me = null;
+  me = null; account = null;
 }

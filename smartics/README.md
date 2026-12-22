@@ -13,11 +13,20 @@ Halamannya **sama** dengan website, karena memakai file `app/`, `components/`, `
 ## Pasang
 
 1. Buat role database `swl_app`, database baru, lalu jalankan `schema.sql` di database itu.
-2. Di ControlCenter tambah koneksi database dengan alias `SWL_DB` yang memakai role `swl_app`. Password hanya ada di ControlCenter.
+2. Di ControlCenter tambah koneksi database (bawaan: alias `SWL_DB`, role `swl_app`). Password database hanya ada di ControlCenter. Nama alias lain diatur di langkah "Koneksi database" di bawah.
 3. `npm ci && npm run build:smartics`
 4. Salin isi `smartics/dist/public/widget-library` ke `hosting\public\widget-library`, dan `smartics/dist/private/widget-library` ke `hosting\private\widget-library`.
 
-Alias dan alamat lain ada di `config/app.config.js`. File itu publik: jangan isi password atau kunci.
+## Koneksi database (seperti SmartEAM)
+
+Masuk dengan akun SmartICS role Admin, buka **Admin > Koneksi database** (`#/admin/koneksi`). Kalau database belum siap, tombol **Atur koneksi database** muncul di halaman error.
+
+1. Tes koneksi dengan alias yang dipakai. User dan password API boleh kosong.
+2. Buat tabel: unduh script untuk Script Editor SmartICS, atau unduh file SQL.
+3. Cek sistem: semua tabel, kolom, dan tes tulis.
+4. Unduh `config.js`, salin ke `hosting\private\widget-library\config.js`, muat ulang. Berlaku untuk semua PC, dan tidak ditimpa saat update.
+
+Tanpa `config.js`, alias diambil dari `config/app.config.js`. File itu publik: jangan isi password atau kunci.
 Setiap build memberi nomor versi baru pada semua file, jadi pengguna tidak perlu membersihkan cache.
 Untuk menanam di dashboard, pakai widget IFrame dengan URL relatif `/public/widget-library/index.html`.
 

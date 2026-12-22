@@ -10,6 +10,7 @@ const ITEMS = [
   ['/admin/build', 'a.nav.build', 'lock'], ['/admin/trace', 'a.nav.trace', 'search'],
   ['/admin/audit', 'a.nav.audit', 'audit'],
 ];
+if (process.env.NEXT_PUBLIC_SMARTICS) ITEMS.push(['/admin/koneksi', 'cn.nav', 'update']); // only in the version hosted inside SmartICS (smartics/)
 
 export default function AdminNav({ pending }) {
   const path = usePathname();

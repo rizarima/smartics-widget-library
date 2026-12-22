@@ -28,7 +28,7 @@ writeFileSync(join(priv, 'templates.json'), existsSync(tpl) ? readFileSync(tpl) 
 // ---------- app ----------
 const out = await build({
   entryPoints: [join(here, 'src/main.tsx')], bundle: true, minify: true, write: false, outdir: pub, entryNames: 'app', assetNames: 'fonts/[name]',
-  format: 'iife', target: 'es2020', jsx: 'automatic', tsconfig: join(root, 'tsconfig.json'), loader: { '.woff2': 'file' }, charset: 'utf8', legalComments: 'none',
+  format: 'iife', target: 'es2020', jsx: 'automatic', tsconfig: join(root, 'tsconfig.json'), loader: { '.woff2': 'file', '.sql': 'text' }, charset: 'utf8', legalComments: 'none',
   define: defines(widgets, PER),
   plugins: [swap],
 });

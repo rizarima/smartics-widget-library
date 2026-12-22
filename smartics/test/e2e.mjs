@@ -2,7 +2,7 @@
 //   npm run build:smartics && PGURL=... node smartics/test/e2e.mjs
 import { createRequire } from 'node:module';
 import { randomBytes } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { startMock } from './mock.mjs';
 
@@ -16,7 +16,7 @@ async function person(name, { language = 'id-ID', login = true } = {}) {
   const c = await browser.newContext({ viewport: { width: 1380, height: 900 }, locale: language, acceptDownloads: true }), p = await c.newPage();
   p.setDefaultTimeout(6000);
   p.quiet = false; p.dialogs = [];
-  p.on('console', x => { if (['error', 'warning'].includes(x.type()) && !/status of 401/.test(x.text()) && !p.quiet) noise.push(`${name}: ${x.text().slice(0, 200)}`); });
+  p.on('console', x => { if (['error', 'warning'].includes(x.type()) && !/status of 401/.test(x.text()) && !p.quiet && !/config\.js/.test(x.location().url)) noise.push(`${name}: ${x.text().slice(0, 200)}`); });
   p.on('pageerror', e => noise.push(`${name}: ${e.message}`));
   p.on('dialog', d => { p.dialogs.push(d.message()); d.accept(); });
   p.to = async (route, sel) => { if (p.url() === B + '#' + route) { await p.goto(B + '#/'); await p.waitForSelector('.hero'); } await p.goto(B + '#' + route); await p.waitForSelector(sel || 'main h1'); await p.waitForFunction(() => !document.querySelector('.sx-bar')); };
@@ -189,6 +189,33 @@ await test('semua halaman admin dan profil terbuka', async () => {
 });
 await test('alias database belum ada: pesan jelas', async () => {
   mock.alias = 'LAIN'; const p = await person('user144', { login: false }); p.quiet = true; await p.signIn(); await p.waitForSelector('text=SWL_DB'); mock.alias = 'SWL_DB'; await p.context().close();
+});
+
+await test('Koneksi database: admin mengatur alias sendiri lewat halaman, seperti SmartEAM', async () => {
+  const config = new URL('../dist/private/widget-library/config.js', import.meta.url);
+  mock.alias = 'PABRIK_DB';
+  try {
+    const p = await person('admin', { login: false }); p.quiet = true; await p.signIn();
+    
+    await p.getByRole('button', { name: 'Atur koneksi database' }).click();
+    const alias = p.getByLabel('Alias database'), testBtn = p.getByRole('button', { name: 'Tes koneksi' });
+    await alias.fill('SALAH'); await testBtn.click(); await p.waitForSelector('text=belum ada di SmartICS ControlCenter');
+    await alias.fill('PABRIK_DB'); await p.getByLabel('User API').fill('apiuser'); await p.getByLabel('Password API').fill('keliru'); await testBtn.click(); await p.waitForSelector('text=User API ditolak');
+    await p.getByLabel('Password API').fill('apipass'); await testBtn.click(); await p.waitForSelector('text=tabel sudah ada');
+    await p.getByRole('button', { name: 'Cek sistem' }).click(); await p.waitForSelector('text=tes tulis (tambah, ubah, baca, hapus) berhasil');
+    assert.equal((await sql("select 1 from swl_drafts where owner_key='__ping__'")).length, 0);
+    const dl = p.waitForEvent('download'); await p.getByRole('button', { name: 'Unduh config.js' }).click();
+    const text = readFileSync(await (await dl).path(), 'utf8'); assert.ok(!text.includes('apipass'));
+    writeFileSync(config, text);
+    await p.reload(); await p.waitForSelector('.hero');   // the saved file is used by everybody
+    await p.to('/admin/koneksi', 'main h1'); assert.equal(await p.getByLabel('Alias database').inputValue(), 'PABRIK_DB');
+    await p.context().close();
+    const m = await person('user143'); await m.context().close();
+  } finally { mock.alias = 'SWL_DB'; rmSync(config, { force: true }); }
+});
+await test('Koneksi database: pengguna biasa tidak bisa mengaturnya', async () => {
+  mock.alias = 'LAIN'; const p = await person('user142', { login: false }); p.quiet = true; await p.signIn(); await p.waitForSelector('text=SWL_DB');
+  assert.equal(await p.getByRole('button', { name: 'Atur koneksi database' }).count(), 0); mock.alias = 'SWL_DB'; await p.context().close();
 });
 
 await browser.close(); await mock.close();

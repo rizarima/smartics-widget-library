@@ -31,13 +31,14 @@ import { logDownload } from './shims/api';
 import { WEBSITE } from './config';
 import { SX_TEXTS } from './texts';
 import { flushOutbox, listRows, outboxSize } from './db';
-import { getMe, loadMe, signOut } from './session';
+import { getAccount, getMe, loadMe, signOut } from './session';
 import { setExpiredHandler } from './sx';
 import { navigate, pathOf, refresh, replace, searchOf, useRoute } from './router';
 import { startThumbs } from './thumbs';
 import Login from './pages/Login';
 import Users from './pages/Users';
 import Profile from './pages/Profile';
+import ConnectionPage from './pages/Connection';
 import Create, { createData } from './pages/Create';
 
 addTexts(SX_TEXTS);
@@ -68,6 +69,7 @@ async function admin(path: string, searchParams: any): Promise<Page> {
       case '/admin/audit': node = await AdminAudit({ searchParams }); break;
       case '/admin/request': node = await AdminRequests(); break;
       case '/admin/widget': node = await AdminWidgets(); break;
+      case '/admin/koneksi': node = <ConnectionPage allowed={!!getAccount()?.admin} />; break;
       case '/admin/partner': node = <Users me={me} rows={(await listRows('profiles')).slice().sort((a, b) => String(a.full_name).localeCompare(String(b.full_name)))} />; break;
       case '/admin/build': case '/admin/trace': node = <WebOnly path={path} />; break;
       default: throw new NotFound();
@@ -93,8 +95,20 @@ async function open(route: string): Promise<Page> {
 }
 
 function Problem({ error }: { error: any }) {
-  const { t } = getT(), text = explain(error);
-  return <Card icon="warning" title={t('sx.errTitle')}><p className="muted">{text}</p><button className="btn btn-filled" onClick={() => (getMe() ? refresh() : location.reload())}>{t('sx.retry')}</button></Card>;
+  const { t } = getT(), m = String(error?.message || error);
+  const [setup, setSetup] = useState(false);
+  const database = m === 'NO_ALIAS' || m === 'API_USER' || m.startsWith('DB_NOT_READY');
+  // the SmartICS administrator can set the connection up right here, also while nothing else works
+  if (setup) return <div className="sx-setup"><ConnectionPage allowed /></div>;
+  return (
+    <Card icon="warning" title={t('sx.errTitle')}>
+      <p className="muted">{explain(error)}</p>
+      <div className="actions" style={{ margin: 0 }}>
+        <button className="btn btn-filled" onClick={() => (getMe() ? refresh() : location.reload())}>{t('sx.retry')}</button>
+        {database && getAccount()?.admin && <button className="btn btn-tonal" onClick={() => setSetup(true)}>{t('cn.open')}</button>}
+      </div>
+    </Card>
+  );
 }
 class Guard extends Component<{ children: ReactNode }, { error: any }> {
   state = { error: null as any };
@@ -156,7 +170,7 @@ function App() {
     return (
       <LangProvider lang={lang}>
         <main className="container" style={{ paddingTop: 40 }}>
-          {authError ? <Problem error={authError} /> : auth === 'out' ? <Login onDone={signIn} /> : auth === 'off' ? <Card icon="lock" title={SITE_NAME}><p className="muted">{t('sx.blocked')}</p><button className="btn" onClick={() => signOut().then(() => setAuth('out'))}>{t('nav.logout')}</button></Card> : <div className="sx-load" role="status" aria-label="…" />}
+          {authError ? <Problem error={authError} /> : auth === 'out' ? <Login onDone={() => signIn().catch(setAuthError)} /> : auth === 'off' ? <Card icon="lock" title={SITE_NAME}><p className="muted">{t('sx.blocked')}</p><button className="btn" onClick={() => signOut().then(() => setAuth('out'))}>{t('nav.logout')}</button></Card> : <div className="sx-load" role="status" aria-label="…" />}
         </main>
       </LangProvider>
     );

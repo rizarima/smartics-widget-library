@@ -89,6 +89,8 @@ export async function startMock(opts = {}) {
 
     if (url.pathname === '/api/v1/database/query') {
       if (!me) return send(401);
+      const basic = /^Basic (.+)$/.exec(req.headers.authorization || '');
+      if (basic && Buffer.from(basic[1], 'base64').toString() !== 'apiuser:apipass') return send(401);
       const b = await body();
       stat.queries++;
       if (b.dbAlias !== ctl.alias) return send(404, oops(404, 'Database connection not found'));

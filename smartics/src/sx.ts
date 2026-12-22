@@ -1,5 +1,5 @@
 // Client for the SmartICS ioServer: sign-in, current user and the Public API database endpoint.
-import { DB_ALIAS } from './config';
+import { connection, type Connection } from './connection';
 
 export class SxError extends Error {
   /** true when the same request may work a moment later (no connection, timeout, server busy) */
@@ -26,7 +26,7 @@ async function http(path: string, init: RequestInit = {}, timeout = 15000): Prom
   } finally { clearTimeout(timer); }
 }
 
-const post = (path: string, body: unknown) => http(path, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) });
+const post = (path: string, body: unknown, headers: Record<string, string> = {}) => http(path, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...headers }, body: JSON.stringify(body) });
 
 // ---------- sign-in with a SmartICS account ----------
 export interface SxUser { name: string; admin: boolean; roleName: string }
@@ -73,16 +73,27 @@ async function slot<T>(fn: () => Promise<T>): Promise<T> {
   try { return await fn(); } finally { active--; waiting.shift()?.(); }
 }
 
+/** one database request with the given connection, without the sign-in window (also used to test a connection) */
+export async function request(c: Connection, body: Row): Promise<any> {
+  const auth: Record<string, string> = c.apiUser ? { Authorization: 'Basic ' + btoa(unescape(encodeURIComponent(c.apiUser + ':' + c.apiPass))) } : {};
+  const r = await slot(() => post('/api/v1/database/query', { dbAlias: c.dbAlias, ...body }, auth));
+  if (r.status === 401) throw new SxError(c.apiUser ? 'API_USER' : 'Sesi SmartICS berakhir.', 401);
+  if (r.status >= 200 && r.status < 300 && r.json?.success !== false) return r.json;
+  const msg = String(r.json?.error?.message || r.json?.message || (typeof r.json?.error === 'string' && r.json.error) || r.json?.errorMessage || r.json?.title || '').slice(0, 300);
+  if (r.status === 404 && /connection not found/i.test(msg)) throw new SxError('NO_ALIAS', 404);
+  // PostgreSQL answers in its own language, the codes are always the same: no table, no right, wrong password, no database
+  if (/\b(42P01|42501|28P01|28000|3D000)\b|does not exist|no such table|no password has been provided|password authentication failed/i.test(msg)) throw new SxError('DB_NOT_READY: ' + msg, r.status);
+  throw new SxError(msg || `Server SmartICS menjawab ${r.status}.`, r.status, r.status >= 500 || r.status === 429 || r.status === 408);
+}
+
 async function query(body: Row): Promise<any> {
   for (;;) {
-    const r = await slot(() => post('/api/v1/database/query', { dbAlias: DB_ALIAS, ...body }));
-    if (r.status === 401) { await onExpired(); continue; }
-    if (r.status >= 200 && r.status < 300 && r.json?.success !== false) return r.json;
-    const msg = String(r.json?.error?.message || r.json?.message || (typeof r.json?.error === 'string' && r.json.error) || r.json?.errorMessage || r.json?.title || '').slice(0, 300);
-    if (r.status === 404 && /connection not found/i.test(msg)) throw new SxError('NO_ALIAS', 404);
-    // PostgreSQL answers in its own language, the codes are always the same: no table, no right, wrong password, no database
-    if (/\b(42P01|42501|28P01|28000|3D000)\b|does not exist|no such table|no password has been provided|password authentication failed/i.test(msg)) throw new SxError('DB_NOT_READY: ' + msg, r.status);
-    throw new SxError(msg || `Server SmartICS menjawab ${r.status}.`, r.status, r.status >= 500 || r.status === 429 || r.status === 408);
+    try { return await request(connection, body); } catch (e) {
+      // 401: the SmartICS session ended, unless it is the API account that is refused
+      if (!(e instanceof SxError) || e.code !== 401) throw e;
+      if (e.message === 'API_USER' && await currentSxUser()) throw e;
+      await onExpired();
+    }
   }
 }
 

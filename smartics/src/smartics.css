@@ -21,3 +21,5 @@
 @media (max-width: 1500px) { .topbar-in .nav a { gap: 5px; font-size: 13.5px; } }
 /* partner registration is on the website, so the two partner counters would always be 0 */
 .stats a.stat[href="#/admin/partner"] { display: none; }
+.sx-setup { max-width: 760px; margin: 0 auto; }
+.sx-steps li { margin: 4px 0; }
