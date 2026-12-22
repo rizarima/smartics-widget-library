@@ -86,6 +86,8 @@ export function log(table: string, row: Row) {
 }
 export const outboxSize = () => { try { return Object.keys(localStorage).filter(k => k.startsWith(OB)).length; } catch { return 0; } };
 export function flushOutbox(): Promise<void> {
+  // "flushing" is cleared in .finally, which always runs after it was set. Cleared inside the function, a run with
+  // an empty outbox (finishes at once) would leave the finished promise there and nothing would ever be sent again.
   return (flushing ||= (async () => {
     const refused = new Set<string>();   // one row the server will not take must not hold up the others
     try {
@@ -102,8 +104,8 @@ export function flushOutbox(): Promise<void> {
           forget('log:' + item.table);
         }
       }
-    } catch { /* still in the outbox; sent again later */ } finally { flushing = null; }
-  })());
+    } catch { /* still in the outbox; sent again later */ }
+  })().finally(() => { flushing = null; }));
 }
 
 // ---------- rows as the pages know them (same names as the website database) ----------

@@ -64,6 +64,16 @@ await Promise.all([
   }),
 ]);
 
+await test('halaman dibuka ulang (sudah login): catatan unduhan tetap langsung terkirim', async () => {
+  const p = await person('engineer');
+  await p.reload(); await p.waitForSelector('.hero');
+  await p.to('/widgets/abstractmachinery', 'a[href^="/api/v1/download"]');
+  const count = async () => +(await sql("select count(*) n from swl_downloads where widget_slug='abstractmachinery'"))[0].n, before = await count();
+  await Promise.all([p.waitForEvent('download'), p.click('a[href^="/api/v1/download"]')]);
+  await p.waitForTimeout(1500);
+  assert.equal(await count(), before + 1);
+  await p.context().close();
+});
 await test('admin: berita baru dengan dobel klik = satu baris, tampil untuk member', async () => {
   const title = `Uji dobel ${run}`;
   await admin.to('/admin/konten/berita?new=1', '.modal');

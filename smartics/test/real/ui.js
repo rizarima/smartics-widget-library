@@ -11,6 +11,8 @@
     const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:0;top:0;width:1300px;height:900px;opacity:.02;z-index:9999';
     document.body.append(f); f.src = APP + '?t=' + Date.now() + '#/'; await new Promise(r => (f.onload = r));
     const w = f.contentWindow, p = { f, w, d: () => w.document };
+    const real = w.fetch.bind(w);
+    w.fetch = async (u, o) => { const t = performance.now(); try { const r = await real(u, o); if (/database/.test(String(u))) r.clone().json().then(j => { if (j.success === false) res.errors.push('db: ' + String(o.body).slice(0, 80) + ' -> ' + j.error.message.slice(0, 150)); }, () => {}); if (/"insert"/.test(o?.body || '')) res.inserts.push([Math.round(t), JSON.parse(o.body).table, r.status]); return r; } finally { const ms = Math.round(performance.now() - t); res.net.n++; res.net.ms += ms; if (ms > 1000) res.slow.push([String(u).slice(0, 80), String(o?.body || '').slice(0, 90), ms]); } };
     w.confirm = () => true; w.alert = m => res.errors.push('alert: ' + m); w.open = () => null;
     w.addEventListener('error', e => res.errors.push(String(e.message)));
     w.addEventListener('unhandledrejection', e => res.errors.push(String(e.reason?.message || e.reason)));
@@ -29,6 +31,7 @@
     p.type = (el, v) => { const proto = el.tagName === 'TEXTAREA' ? w.HTMLTextAreaElement : el.tagName === 'SELECT' ? w.HTMLSelectElement : w.HTMLInputElement; Object.getOwnPropertyDescriptor(proto.prototype, 'value').set.call(el, v); el.dispatchEvent(new w.Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); };
     p.file = (el, name, content, type) => { const dt = new w.DataTransfer(); dt.items.add(new w.File([content], name, { type })); el.files = dt.files; el.dispatchEvent(new w.Event('change', { bubbles: true })); };
     p.row = t => until(() => p.all('tbody tr').find(r => r.innerText.includes(t)), 'baris ' + t);
+    setInterval(() => { try { const b = f.contentDocument.querySelector(".mk iframe"); if (b) b.contentWindow.confirm = () => true; } catch { /* closed */ } }, 50);
     await p.idle(); await p.see('SmartICS');
     return p;
   }
@@ -38,7 +41,9 @@
     const r = await (await fetch('/api/v1/database/query', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dbAlias: cfg.dbAlias, table, operation: 'select', fields, where: { AND: [{ field, operator: '=', value }] }, limit: 100 }) })).json();
     must(r.success !== false, r.error?.message); return r.records || r.data || [];
   };
-  const test = async (name, fn) => { const t = Date.now(), before = res.errors.length; try { await fn(); res.results.push({ name, ok: true, ms: Date.now() - t }); } catch (e) { res.results.push({ name, ok: false, ms: Date.now() - t, why: String(e.message).slice(0, 300) }); } if (res.errors.length > before) res.results.at(-1).errors = res.errors.slice(before, before + 3); };
+  res.inserts = []; res.logDelay = []; res.slow = []; res.net = { n: 0, ms: 0 };
+  const waitRows = async (table, field, value, n) => { const t = Date.now(); let c; do { c = (await rows(table, field, value, ['log_id'])).length; if (c >= n) break; await sleep(300); } while (Date.now() - t < 40000); res.logDelay.push([table, Date.now() - t]); await sleep(1500); c = (await rows(table, field, value, ['log_id'])).length; must(c === n, table + ': ' + c + ' catatan, seharusnya ' + n); };
+  const test = async (name, fn) => { if (window.__only && !window.__only.test(name)) return; const t = Date.now(), before = res.errors.length; try { await fn(); res.results.push({ name, ok: true, ms: Date.now() - t }); } catch (e) { res.results.push({ name, ok: false, ms: Date.now() - t, why: String(e.message).slice(0, 300) }); } if (res.errors.length > before) res.results.at(-1).errors = res.errors.slice(before, before + 3); };
   const SAVE = '.modal form button.btn-filled';
   const svg = (alias) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><server Alias="${alias}" Width="40" Height="40" MinWidth="10" MinHeight="10" TooltipOn="true"><properties>[{"name":"parameter","type":"parameter","options":{"type":["Float"],"access":"R"}}]</properties></server><rect width="40" height="40" fill="#09c"/></svg>`;
 
@@ -49,17 +54,16 @@
     }
   });
   await test('cari, filter, paging, detail, simulasi', async () => {
-    await a.to('/widgets?q=pump'); must(a.all('a.wcard').length > 0, 'cari pump kosong');
+    await a.to('/widgets?q=pump'); must(a.all('a.wcard').length > 0, 'cari pump kosong'); await until(() => a.all('.wcard img').some(i => i.src.startsWith('blob:')), 'thumbnail');
     await a.to('/widgets?page=3'); must(a.all('a.wcard').length > 0, 'halaman 3 kosong');
     await a.to('/widgets?cat=WTP'); must(a.all('a.wcard').length > 0, 'filter WTP kosong');
     a.q('a.wcard').click(); await a.wait('a[href^="/api/v1/download"]'); await a.wait('main svg');
-    await until(() => a.all('img').some(i => i.src.startsWith('blob:')) || !a.q('.wcard img'), 'thumbnail');
   });
   await test('unduh widget (dobel klik = satu file, tercatat)', async () => {
     const slug = decodeURIComponent(a.w.location.hash.split('/')[2]), before = (await rows('swl_downloads', 'widget_slug', slug, ['log_id'])).length;
     a.saved.length = 0; const link = a.q('a[href^="/api/v1/download"]'); link.click(); link.click(); await sleep(1500);
     must(a.saved.length === 1, a.saved.length + ' file'); must((await a.saved[0]).text.includes('<server'), 'isi file salah');
-    await until(() => true, ''); await sleep(800); must((await rows('swl_downloads', 'widget_slug', slug, ['log_id'])).length === before + 1, 'catatan unduhan tidak satu');
+    await waitRows('swl_downloads', 'widget_slug', slug, before + 1);
   });
   await test('bahasa EN, VI, ID', async () => {
     await a.to('/');
@@ -90,7 +94,7 @@
   await test('admin widget: unggah, cari, ubah, sembunyikan, tampilkan, hapus', async () => {
     const name = `${run} widget`;
     await a.to('/admin/widget'); a.file(await a.wait('.dropzone input[type=file]'), name + '.svg', svg(name), 'image/svg+xml');
-    await a.wait('.upl-list'); (await until(() => a.all('.card .actions button.btn-filled')[0], 'tombol simpan')).click();
+    try { await a.wait('.upl-list'); } catch (e) { throw new Error(e.message + ' | layar: ' + a.q('main').innerText.slice(0, 250)); } (await until(() => a.all('.card .actions button.btn-filled')[0], 'tombol simpan')).click();
     await until(() => !a.q('.upl-list'), 'unggah selesai');
     let r = await rows('swl_widgets', 'widget_name', name, ['slug', 'is_hidden']); must(r.length === 1, r.length + ' baris');
     const s = r[0].slug;
@@ -130,15 +134,14 @@
   });
   await test('profil: simpan data dan foto, hapus foto', async () => {
     await a.to('/profil'); const inputs = a.all('form.card input'), old = inputs.map(i => i.value);
-    a.type(inputs[1], run); (await a.wait('form.card button.btn-filled')).click(); await a.see('disimpan');
+    a.type(inputs[1], run); (await a.wait('form.card button.btn-filled')).click(); await a.see('Profil tersimpan');
     must((await rows('swl_users', 'user_key', 'admin', ['company_name']))[0].company_name === run, 'perusahaan tidak tersimpan');
     a.file(a.q('.profile input[type=file]'), 'f.png', await png(), 'image/png'); await a.wait('.avatar.lg img'); a.q('.photo-row .btn-danger').click(); await until(() => !a.q('.avatar.lg img'), 'foto terhapus');
-    a.type(a.all('form.card input')[1], old[1]); a.q('form.card button.btn-filled').click(); await sleep(1200);
+    a.type(a.all('form.card input')[1], /UJI/.test(old[1]) ? '' : old[1]); a.q('form.card button.btn-filled').click(); await sleep(1200);
   });
   await test('permintaan widget tercatat', async () => {
     await a.to('/widgets'); a.q('a.wcard').click(); await a.wait('.btn-wa'); a.q('.btn-wa').click(); const i = await until(() => a.all('.modal input').length === 3 && a.all('.modal input'), 'form');
-    a.type(i[0], run); a.type(i[1], 'uji@example.com'); a.type(i[2], 'UJI'); a.q('.modal button.btn-wa').click(); await a.gone('.modal'); await sleep(1500);
-    must((await rows('swl_requests', 'sender_name', run, ['log_id'])).length === 1, 'tidak tercatat');
+    a.type(i[0], run); a.type(i[1], 'uji@example.com'); a.type(i[2], 'UJI'); a.q('.modal button.btn-wa').click(); res.clickedAt = Math.round(a.w.performance.now()); await a.gone('.modal'); await waitRows('swl_requests', 'sender_name', run, 1);
   });
   await test('jawaban server hilang di jalan: tetap tersimpan satu kali', async () => {
     const title = run + ' hilang', real = a.w.fetch.bind(a.w); let n = 0;
