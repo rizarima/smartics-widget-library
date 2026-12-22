@@ -20,14 +20,21 @@ function name(s) {
   return '"' + s + '"';
 }
 
+// like the real server: a text that looks like an ISO time becomes a timestamp
+const ISO = /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:?\d\d)?$/;
+function param(v, params) {
+  if (typeof v !== 'string' || !ISO.test(v)) { params.push(v); return '$' + params.length; }
+  params.push(new Date(v).toISOString().replace('T', ' ').slice(0, -1));
+  return '$' + params.length + '::timestamp';
+}
+
 function where(w, params) {
   if (!w) return '';
   const part = n => {
     const k = Object.keys(n)[0];
     if (k === 'AND' || k === 'OR') return '(' + n[k].map(part).join(' ' + k + ' ') + ')';
     if (!COMPARE.has(n.operator)) throw new Error('bad operator ' + n.operator);
-    params.push(n.value);
-    return name(n.field) + ' ' + n.operator + ' $' + params.length;
+    return name(n.field) + ' ' + n.operator + ' ' + param(n.value, params);
   };
   return ' WHERE ' + part(w);
 }
@@ -49,7 +56,7 @@ export async function startMock(opts = {}) {
   async function run(b) {
     const params = [];
     const table = name(b.table);
-    const value = v => { params.push(v); return '$' + params.length; };
+    const value = v => param(v, params);
     if (b.operation === 'select') {
       const limit = Math.min(10000, b.limit || 1000);
       // rows come back in whatever order the table gives them, like the real server

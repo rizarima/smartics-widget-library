@@ -73,10 +73,25 @@ async function slot<T>(fn: () => Promise<T>): Promise<T> {
   try { return await fn(); } finally { active--; waiting.shift()?.(); }
 }
 
+// SmartICS turns a text that looks like an ISO time ("2026-01-02T03:04:05.000Z") into a timestamp, which a TEXT column
+// refuses in a filter and stores in another form. So times travel to the database as "2026-01-02 03:04:05.000" (UTC)
+// and come back to the pages as ISO again.
+const ISO = /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:?\d\d)?$/;
+const STORED = /^(\d{4}-\d\d-\d\d) (\d\d:\d\d(:\d\d(\.\d+)?)?)$/;
+const DATE_COLUMN = /(_on|_at|_date)$/;
+const wire = (v: any): any =>
+  typeof v === 'string' ? (ISO.test(v) && !isNaN(Date.parse(v)) ? new Date(v).toISOString().replace('T', ' ').slice(0, -1) : v)
+    : Array.isArray(v) ? v.map(wire)
+      : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, wire(x)])) : v;
+const fromDb = (k: string, v: unknown) => {
+  const m = typeof v === 'string' && DATE_COLUMN.test(k) ? STORED.exec(v) : null;
+  return m ? new Date(`${m[1]}T${m[2]}Z`).toISOString() : v;
+};
+
 /** one database request with the given connection, without the sign-in window (also used to test a connection) */
 export async function request(c: Connection, body: Row): Promise<any> {
   const auth: Record<string, string> = c.apiUser ? { Authorization: 'Basic ' + btoa(unescape(encodeURIComponent(c.apiUser + ':' + c.apiPass))) } : {};
-  const r = await slot(() => post('/api/v1/database/query', { dbAlias: c.dbAlias, ...body }, auth));
+  const r = await slot(() => post('/api/v1/database/query', { dbAlias: c.dbAlias, ...wire(body) }, auth));
   if (r.status === 401) throw new SxError(c.apiUser ? 'API_USER' : 'Sesi SmartICS berakhir.', 401);
   if (r.status >= 200 && r.status < 300 && r.json?.success !== false) return r.json;
   const msg = String(r.json?.error?.message || r.json?.message || (typeof r.json?.error === 'string' && r.json.error) || r.json?.errorMessage || r.json?.title || '').slice(0, 300);
@@ -97,7 +112,7 @@ async function query(body: Row): Promise<any> {
   }
 }
 
-const lower = (r: Row) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k.toLowerCase(), v]));
+const lower = (r: Row) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k.toLowerCase(), fromDb(k.toLowerCase(), v)]));
 function records(j: any): Row[] {
   const list = Array.isArray(j) ? j : j?.records || j?.Records || j?.data || j?.rows || [];
   return Array.isArray(list) ? list.map(lower) : [];
