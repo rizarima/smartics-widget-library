@@ -32,6 +32,7 @@ function where(w, params) {
   return ' WHERE ' + part(w);
 }
 
+const oops = (code, message) => ({ success: false, error: { code, message }, records: [], meta: null });
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2' };
 
 /**
@@ -90,10 +91,10 @@ export async function startMock(opts = {}) {
       if (!me) return send(401);
       const b = await body();
       stat.queries++;
-      if (b.dbAlias !== ctl.alias) return send(404, { message: 'Database connection not found' });
+      if (b.dbAlias !== ctl.alias) return send(404, oops(404, 'Database connection not found'));
       const broken = ctl.fail ? ctl.fail(b, me) : undefined;
       if (broken === 'drop') return req.socket.destroy();
-      if (broken === 500) return send(500, { success: false, message: 'busy' });
+      if (broken === 500) return send(500, oops(500, 'busy'));
       if (ctl.delay) await new Promise(r => setTimeout(r, ctl.delay * (0.5 + Math.random())));
       try {
         const r = await run(b);
@@ -101,8 +102,8 @@ export async function startMock(opts = {}) {
         return send(200, r);
       } catch (e) {
         stat.errors++;
-        if (/keyword|identifier|operator|required/.test(e.message)) return send(400, { success: false, message: e.message });
-        return send(e.code === '23505' ? 500 : 200, { success: false, message: e.message });
+        if (/keyword|identifier|operator|required/.test(e.message)) return send(400, oops(400, e.message));
+        return send(e.code === '23505' ? 500 : 200, oops(500, e.message));
       }
     }
 

@@ -78,7 +78,7 @@ async function query(body: Row): Promise<any> {
     const r = await slot(() => post('/api/v1/database/query', { dbAlias: DB_ALIAS, ...body }));
     if (r.status === 401) { await onExpired(); continue; }
     if (r.status >= 200 && r.status < 300 && r.json?.success !== false) return r.json;
-    const msg = String(r.json?.message || r.json?.error || r.json?.errorMessage || r.json?.title || '').slice(0, 300);
+    const msg = String(r.json?.error?.message || r.json?.message || (typeof r.json?.error === 'string' && r.json.error) || r.json?.errorMessage || r.json?.title || '').slice(0, 300);
     if (r.status === 404 && /connection not found/i.test(msg)) throw new SxError('NO_ALIAS', 404);
     if (/does not exist|no such table|no password has been provided|password authentication failed/i.test(msg)) throw new SxError('DB_NOT_READY: ' + msg, r.status);
     throw new SxError(msg || `Server SmartICS menjawab ${r.status}.`, r.status, r.status >= 500 || r.status === 429 || r.status === 408);
