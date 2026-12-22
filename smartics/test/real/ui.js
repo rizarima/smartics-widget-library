@@ -13,6 +13,7 @@
     const w = f.contentWindow, p = { f, w, d: () => w.document };
     const real = w.fetch.bind(w);
     w.fetch = async (u, o) => { const t = performance.now(); try { const r = await real(u, o); if (/database/.test(String(u))) r.clone().json().then(j => { if (j.success === false) res.errors.push('db: ' + String(o.body).slice(0, 80) + ' -> ' + j.error.message.slice(0, 150)); }, () => {}); if (/"insert"/.test(o?.body || '')) res.inserts.push([Math.round(t), JSON.parse(o.body).table, r.status]); return r; } finally { const ms = Math.round(performance.now() - t); res.net.n++; res.net.ms += ms; if (ms > 1000) res.slow.push([String(u).slice(0, 80), String(o?.body || '').slice(0, 90), ms]); } };
+    new w.PerformanceObserver(l => { for (const e of l.getEntries()) if (e.duration > 200) res.long.push([res.now, w.location.hash.slice(0, 30), Math.round(e.duration)]); }).observe({ entryTypes: ['longtask'] });
     w.confirm = () => true; w.alert = m => res.errors.push('alert: ' + m); w.open = () => null;
     w.addEventListener('error', e => res.errors.push(String(e.message)));
     w.addEventListener('unhandledrejection', e => res.errors.push(String(e.reason?.message || e.reason)));
@@ -41,9 +42,9 @@
     const r = await (await fetch('/api/v1/database/query', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dbAlias: cfg.dbAlias, table, operation: 'select', fields, where: { AND: [{ field, operator: '=', value }] }, limit: 100 }) })).json();
     must(r.success !== false, r.error?.message); return r.records || r.data || [];
   };
-  res.inserts = []; res.logDelay = []; res.slow = []; res.net = { n: 0, ms: 0 };
+  res.long = []; res.inserts = []; res.logDelay = []; res.slow = []; res.net = { n: 0, ms: 0 };
   const waitRows = async (table, field, value, n) => { const t = Date.now(); let c; do { c = (await rows(table, field, value, ['log_id'])).length; if (c >= n) break; await sleep(300); } while (Date.now() - t < 40000); res.logDelay.push([table, Date.now() - t]); await sleep(1500); c = (await rows(table, field, value, ['log_id'])).length; must(c === n, table + ': ' + c + ' catatan, seharusnya ' + n); };
-  const test = async (name, fn) => { if (window.__only && !window.__only.test(name)) return; const t = Date.now(), before = res.errors.length; try { await fn(); res.results.push({ name, ok: true, ms: Date.now() - t }); } catch (e) { res.results.push({ name, ok: false, ms: Date.now() - t, why: String(e.message).slice(0, 300) }); } if (res.errors.length > before) res.results.at(-1).errors = res.errors.slice(before, before + 3); };
+  const test = async (name, fn) => { if (window.__only && !window.__only.test(name)) return; localStorage.setItem('uji-progress', name); res.now = name; const t = Date.now(), before = res.errors.length; try { await fn(); res.results.push({ name, ok: true, ms: Date.now() - t }); } catch (e) { res.results.push({ name, ok: false, ms: Date.now() - t, why: String(e.message).slice(0, 300) }); } if (res.errors.length > before) res.results.at(-1).errors = res.errors.slice(before, before + 3); };
   const SAVE = '.modal form button.btn-filled';
   const svg = (alias) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><server Alias="${alias}" Width="40" Height="40" MinWidth="10" MinHeight="10" TooltipOn="true"><properties>[{"name":"parameter","type":"parameter","options":{"type":["Float"],"access":"R"}}]</properties></server><rect width="40" height="40" fill="#09c"/></svg>`;
 
