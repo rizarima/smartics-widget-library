@@ -80,7 +80,8 @@ async function query(body: Row): Promise<any> {
     if (r.status >= 200 && r.status < 300 && r.json?.success !== false) return r.json;
     const msg = String(r.json?.error?.message || r.json?.message || (typeof r.json?.error === 'string' && r.json.error) || r.json?.errorMessage || r.json?.title || '').slice(0, 300);
     if (r.status === 404 && /connection not found/i.test(msg)) throw new SxError('NO_ALIAS', 404);
-    if (/does not exist|no such table|no password has been provided|password authentication failed/i.test(msg)) throw new SxError('DB_NOT_READY: ' + msg, r.status);
+    // PostgreSQL answers in its own language, the codes are always the same: no table, no right, wrong password, no database
+    if (/\b(42P01|42501|28P01|28000|3D000)\b|does not exist|no such table|no password has been provided|password authentication failed/i.test(msg)) throw new SxError('DB_NOT_READY: ' + msg, r.status);
     throw new SxError(msg || `Server SmartICS menjawab ${r.status}.`, r.status, r.status >= 500 || r.status === 429 || r.status === 408);
   }
 }

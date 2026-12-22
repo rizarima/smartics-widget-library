@@ -103,7 +103,7 @@ export async function startMock(opts = {}) {
       } catch (e) {
         stat.errors++;
         if (/keyword|identifier|operator|required/.test(e.message)) return send(400, oops(400, e.message));
-        return send(e.code === '23505' ? 500 : 200, oops(500, e.message));
+        return send(e.code === '23505' ? 500 : 200, oops(500, `Query execution failed: ${e.code || ''}: ${e.message}`));
       }
     }
 
