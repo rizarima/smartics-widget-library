@@ -8,6 +8,7 @@ export default function NavLinks({ admin }) {
   const path = usePathname();
   const { t } = useLang();
   const items = [['/', t('nav.dashboard'), 'dashboard'], ['/widgets', t('nav.widgets'), 'widgets'], ['/berita', t('nav.news'), 'news'], ['/package', t('nav.packages'), 'package'], ['/update', t('nav.updates'), 'update']];
+  if (process.env.NEXT_PUBLIC_SMARTICS) items.splice(2, 0, ['/buat', t('nav.create'), 'edit']); // only in the version hosted inside SmartICS (smartics/)
   if (admin) items.push(['/admin', t('nav.admin'), 'admin']);
   return (
     <nav className="nav">

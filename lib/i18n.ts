@@ -16,6 +16,7 @@ const D: Record<string, string[]> = {
   'nav.news': ['Berita', 'News', 'Tin tức'],
   'nav.packages': ['Package', 'Packages', 'Gói'],
   'nav.updates': ['Update', 'Updates', 'Cập nhật'],
+  'nav.create': ['Buat Widget', 'Create widget', 'Tạo widget'],
   'nav.admin': ['Admin', 'Admin', 'Admin'],
   'nav.login': ['Login', 'Log in', 'Đăng nhập'],
   'nav.register': ['Daftar Partner', 'Become a Partner', 'Đăng ký đối tác'],
@@ -172,6 +173,8 @@ const D: Record<string, string[]> = {
   'sim.click': ['Di SmartICS, klik membuka detail tag', 'In SmartICS, clicking opens the tag details', 'Trong SmartICS, nhấp sẽ mở chi tiết tag'],
 };
 Object.assign(D, ADMIN_D);
+// extra texts of the version inside SmartICS (smartics/src/texts.ts)
+export const addTexts = (more: Record<string, string[]>) => { Object.assign(D, more); };
 const IX = { id: 0, en: 1, vi: 2 };
 
 // t('key', { n: 3 }) in the given language

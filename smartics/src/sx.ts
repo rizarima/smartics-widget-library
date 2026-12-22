@@ -1,0 +1,110 @@
+// Client for the SmartICS ioServer: sign-in, current user and the Public API database endpoint.
+import { DB_ALIAS } from './config';
+
+export class SxError extends Error {
+  /** true when the same request may work a moment later (no connection, timeout, server busy) */
+  retry: boolean;
+  code: number;
+  constructor(message: string, code = 0, retry = false) { super(message); this.code = code; this.retry = retry; }
+}
+
+export const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
+/** growing wait with some randomness, so many browsers do not retry at the same moment */
+export const backoff = (n: number) => sleep(Math.min(8000, 400 * 2 ** n) * (0.6 + Math.random() * 0.8));
+
+async function http(path: string, init: RequestInit = {}, timeout = 15000): Promise<{ status: number; json: any }> {
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), timeout);
+  try {
+    const res = await fetch(path, { credentials: 'same-origin', cache: 'no-store', ...init, signal: ac.signal });
+    const text = await res.text();
+    let json = null;
+    try { json = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
+    return { status: res.status, json };
+  } catch {
+    throw new SxError(ac.signal.aborted ? 'Server SmartICS tidak menjawab (waktu habis).' : 'Tidak ada koneksi ke server SmartICS.', 0, true);
+  } finally { clearTimeout(timer); }
+}
+
+const post = (path: string, body: unknown) => http(path, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) });
+
+// ---------- sign-in with a SmartICS account ----------
+export interface SxUser { name: string; admin: boolean; roleName: string }
+
+export async function currentSxUser(): Promise<SxUser | null> {
+  for (let n = 0; ; n++) {
+    try {
+      const r = await http('/api/v1/User');
+      if (r.status === 401 || r.status === 403) return null;
+      if (r.status !== 200 || !r.json?.name) throw new SxError(`Server SmartICS menjawab ${r.status}.`, r.status, r.status >= 500);
+      const role = r.json.role || {};
+      const claims = JSON.stringify(role.claims || {});
+      const admin = /^(admin|administrator)s?$/i.test(role.name || '') || /"(manageUsers|manageRoles)"(\s*:\s*true|\s*[,\]])/i.test(claims);
+      return { name: String(r.json.name), admin, roleName: role.name || '' };
+    } catch (e) {
+      if (!(e instanceof SxError) || !e.retry || n >= 3) throw e;
+      await backoff(n);
+    }
+  }
+}
+
+export async function sxLogin(name: string, password: string) {
+  const r = await post('/api/user/login', { name, password });
+  if (r.json?.status === 1) return;
+  const msg = [].concat(r.json?.messages || r.json?.message || []).join(' ');
+  throw new SxError(msg || (r.status >= 500 ? `Server SmartICS menjawab ${r.status}.` : 'Nama user atau password salah.'), r.status);
+}
+export const sxLogout = () => http('/api/user/logout').catch(() => null);
+
+// ---------- database ----------
+export type Cond = { field: string; operator: '=' | '<>' | '>' | '<' | '>=' | '<='; value: unknown };
+export type Row = Record<string, any>;
+
+let onExpired: () => Promise<void> = async () => { throw new SxError('Sesi SmartICS berakhir.', 401); };
+/** called when a request answers 401: shows the sign-in window over the page and resolves after a new sign-in */
+export const setExpiredHandler = (f: () => Promise<void>) => { onExpired = f; };
+
+// at most 4 requests at a time from one browser
+let active = 0;
+const waiting: (() => void)[] = [];
+async function slot<T>(fn: () => Promise<T>): Promise<T> {
+  if (active >= 4) await new Promise<void>(r => waiting.push(r));
+  active++;
+  try { return await fn(); } finally { active--; waiting.shift()?.(); }
+}
+
+async function query(body: Row): Promise<any> {
+  for (;;) {
+    const r = await slot(() => post('/api/v1/database/query', { dbAlias: DB_ALIAS, ...body }));
+    if (r.status === 401) { await onExpired(); continue; }
+    if (r.status >= 200 && r.status < 300 && r.json?.success !== false) return r.json;
+    const msg = String(r.json?.message || r.json?.error || r.json?.errorMessage || r.json?.title || '').slice(0, 300);
+    if (r.status === 404 && /connection not found/i.test(msg)) throw new SxError('NO_ALIAS', 404);
+    if (/does not exist|no such table|no password has been provided|password authentication failed/i.test(msg)) throw new SxError('DB_NOT_READY: ' + msg, r.status);
+    throw new SxError(msg || `Server SmartICS menjawab ${r.status}.`, r.status, r.status >= 500 || r.status === 429 || r.status === 408);
+  }
+}
+
+const lower = (r: Row) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k.toLowerCase(), v]));
+function records(j: any): Row[] {
+  const list = Array.isArray(j) ? j : j?.records || j?.Records || j?.data || j?.rows || [];
+  return Array.isArray(list) ? list.map(lower) : [];
+}
+
+export const MAX_ROWS = 10000;
+const and = (w: Cond[]) => ({ AND: w });
+
+/** reads are safe to repeat, so they are retried on a dropped connection or a busy server */
+export async function select(table: string, fields: string[], where: Cond[] | { OR: Cond[] } = [], limit = MAX_ROWS): Promise<Row[]> {
+  const w = Array.isArray(where) ? (where.length ? and(where) : undefined) : where;
+  for (let n = 0; ; n++) {
+    try { return records(await query({ table, operation: 'select', fields, ...(w && { where: w }), limit })); } catch (e) {
+      if (!(e instanceof SxError) || !e.retry || n >= 4) throw e;
+      await backoff(n);
+    }
+  }
+}
+// a write is sent once here; db.ts checks what really happened before it repeats one
+export const insertOnce = (table: string, row: Row) => query({ table, operation: 'insert', values: [row] });
+export const updateOnce = (table: string, set: Row, where: Cond[]) => query({ table, operation: 'update', set, where: and(where) });
+export const deleteOnce = (table: string, where: Cond[]) => query({ table, operation: 'delete', where: and(where) });

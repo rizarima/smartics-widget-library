@@ -25,6 +25,10 @@ Cek kode: `npm run typecheck` (TypeScript) dan `npm run test:api` (Go).
 | API backend: admin, Build Manager & watermark, Trace & Verify, profil, download, preview, request, login log, cron | Go | `api/v1/*.go` (satu file = satu Vercel Function), `backend/swl/` (logika bersama) |
 | Database, login, file | Supabase | `supabase/schema.sql` |
 
+## Versi SmartICS
+
+Library yang sama juga bisa dibuka di dalam SmartICS (Static Hosting), dengan login SmartICS dan menu Buat Widget. Cara build dan pasang: [smartics/README.md](smartics/README.md).
+
 ## Deploy ke Vercel (bisa diakses siapa saja)
 
 1. **Supabase**: buat project gratis di supabase.com.

@@ -1,0 +1,2632 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartICS Widget Builder</title>
+<style>
+:root{
+  --bg:#F3F5F8;--panel:#FFFFFF;--panel2:#F8FAFC;--line:#E2E7ED;--line2:#CBD3DC;
+  --text:#18222D;--muted:#5F7183;--faint:#94A3B3;
+  --accent:#1D6FE8;--accent2:#1559C4;--accentSoft:#EAF2FE;
+  --ok:#1F9D63;--okSoft:#E6F6EE;--warn:#C77F00;--warnSoft:#FFF6E3;--err:#D14343;--errSoft:#FDECEC;
+  --r:10px;--sh:0 1px 2px rgba(16,24,40,.05),0 2px 6px rgba(16,24,40,.06);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--text);background:var(--bg);display:grid;grid-template-rows:60px 1fr 64px;overflow:hidden}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+.ic{width:18px;height:18px;flex:none;display:inline-block;vertical-align:middle}
+.muted{color:var(--muted)} .faint{color:var(--faint)}
+code,.mono{font-family:Consolas,"Cascadia Code","Fira Code",monospace;font-size:12.5px}
+
+/* ---------- header ---------- */
+header.top{display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:220px}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#1D6FE8,#36B3F5);color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px}
+.brand b{display:block;font-size:15px;line-height:1.2}
+.brand small{color:var(--muted);font-size:12px}
+.stepper{flex:1;display:flex;justify-content:center;align-items:center;gap:4px}
+.st{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:999px;border:1px solid transparent;background:none;color:var(--muted);white-space:nowrap}
+.st .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line2);font-weight:700;font-size:13px}
+.st:hover:not(:disabled){background:var(--panel2)}
+.st.active{background:var(--accentSoft);color:var(--accent2);border-color:#C9DCFB;font-weight:600}
+.st.active .n{background:var(--accent);border-color:var(--accent);color:#fff}
+.st.done .n{background:var(--okSoft);border-color:#BFE6D3;color:var(--ok)}
+.st:disabled{cursor:not-allowed;opacity:.5}
+.st-sep{width:22px;height:1px;background:var(--line2)}
+.top-right{display:flex;align-items:center;gap:8px;min-width:220px;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px;color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- buttons / inputs ---------- */
+.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);font-weight:500;transition:.12s}
+.btn:hover{background:var(--panel2);border-color:#B5C0CC}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent2)}
+.btn.ghost{border-color:transparent;background:none}
+.btn.ghost:hover{background:var(--panel2)}
+.btn.sm{height:30px;padding:0 10px;font-size:13px}
+.btn.xs{height:26px;padding:0 8px;font-size:12px;border-radius:6px}
+.btn.danger{color:var(--err)}
+.btn.danger:hover{background:var(--errSoft);border-color:#F0B8B8}
+.btn.big{height:44px;padding:0 20px;font-size:15px;font-weight:600}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.iconbtn{width:30px;height:30px;display:inline-grid;place-items:center;border-radius:7px;border:1px solid transparent;background:none;color:var(--muted)}
+.iconbtn:hover{background:var(--panel2);color:var(--text);border-color:var(--line)}
+.in{width:100%;height:34px;padding:0 10px;border-radius:7px;border:1px solid var(--line2);background:#fff;outline:none}
+.in:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(29,111,232,.15)}
+select.in{padding-right:6px}
+.in.sm{height:30px;font-size:13px}
+input[type=color].sw{width:40px;height:34px;padding:2px;border-radius:7px;border:1px solid var(--line2);background:#fff;cursor:pointer;flex:none}
+input[type=color].sw.sm{width:34px;height:30px}
+.f{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.fl{font-size:12.5px;font-weight:600;color:#33475B}
+.f small{color:var(--muted);font-size:12px}
+.row{display:flex;gap:8px;align-items:center}
+.row>.grow{flex:1;min-width:0}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px}
+.seg button{flex:1;min-width:max-content;border:none;background:none;padding:5px 9px;border-radius:6px;font-size:12.5px;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--accent2);font-weight:600;box-shadow:var(--sh)}
+.chk{display:flex;align-items:flex-start;gap:8px;font-size:13px;cursor:pointer;margin-bottom:10px}
+.chk input{margin-top:3px;accent-color:var(--accent)}
+.hint{font-size:12.5px;color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:12px}
+.hint.blue{background:var(--accentSoft);border-color:#CFE0FB;color:#24476F}
+.hint.warn{background:var(--warnSoft);border-color:#F5DDA6;color:#7A5200}
+.tag{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.tag.Boolean{background:#EEF7EE;color:#2E7D32;border-color:#CDE7CF}
+.tag.Float{background:#EAF2FE;color:#1559C4;border-color:#CFE0FB}
+.tag.Integer{background:#F3EEFD;color:#6A3FC1;border-color:#DFD3F7}
+.tag.String{background:#FFF4E5;color:#A15C00;border-color:#F7DDB5}
+
+/* ---------- layout ---------- */
+main{min-height:0;position:relative}
+.step{display:none;height:100%;min-height:0}
+.step.on{display:block}
+.scroll{height:100%;overflow:auto}
+.wrap{max-width:1160px;margin:0 auto;padding:26px 24px 40px}
+h1.t{font-size:22px;margin:0 0 4px} p.sub{margin:0 0 20px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh)}
+footer.bottom{display:flex;align-items:center;gap:14px;padding:0 20px;background:var(--panel);border-top:1px solid var(--line)}
+footer .hinttxt{flex:1;color:var(--muted);font-size:13.5px;display:flex;align-items:center;gap:8px}
+
+/* ---------- step 1 ---------- */
+.s1-grid{display:grid;grid-template-columns:360px 1fr;gap:22px;align-items:start}
+.drop{padding:30px 22px;text-align:center;border:2px dashed var(--line2);border-radius:12px;background:var(--panel);cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accentSoft)}
+.drop .big-ic{width:52px;height:52px;border-radius:14px;background:var(--accentSoft);color:var(--accent);display:grid;place-items:center;margin:0 auto 12px}
+.drop h3{margin:0 0 6px;font-size:16px}
+.drop p{margin:0;color:var(--muted);font-size:13px}
+.side-note{margin-top:14px;font-size:12.5px;color:var(--muted);line-height:1.6}
+.side-note b{color:var(--text)}
+.sec-title{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+.sec-title h3{margin:0;font-size:15px}
+.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.tpl{display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;transition:.15s}
+.tpl:hover{border-color:var(--accent);box-shadow:0 4px 14px rgba(29,111,232,.12);transform:translateY(-1px)}
+.tpl .th{height:112px;display:grid;place-items:center;background:var(--panel2);border-bottom:1px solid var(--line)}
+.tpl .th img{max-width:78%;max-height:88px}
+.tpl .tx{padding:9px 11px 11px}
+.tpl .tx b{display:block;font-size:13.5px}
+.tpl .tx span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.loaded{display:flex;gap:14px;align-items:center;padding:14px;margin-bottom:18px}
+.loaded .th{width:84px;height:84px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.loaded .th img{max-width:72px;max-height:72px}
+.loaded .meta{flex:1;min-width:0}
+.loaded .meta b{font-size:15px}
+
+/* ---------- step 2 ---------- */
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.qt{display:flex;gap:11px;align-items:flex-start;text-align:left;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--panel);transition:.15s}
+.qt:hover{border-color:var(--accent);background:var(--accentSoft)}
+.qt .qi{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;flex:none}
+.qt b{display:block;font-size:13.5px}
+.qt span{font-size:12px;color:var(--muted)}
+.howto{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-bottom:22px;overflow:hidden}
+.howto div{padding:14px 16px;border-right:1px solid var(--line);font-size:13px;color:var(--muted)}
+.howto div:last-child{border-right:none}
+.howto b{display:flex;align-items:center;gap:8px;color:var(--text);margin-bottom:3px;font-size:13.5px}
+.howto .k{width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:12px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.pcard{padding:14px 16px}
+.pcard .ph{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.pcard .ph .pi{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}
+.pcard .ph b{flex:1;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.typechips{display:flex;gap:5px;flex-wrap:wrap}
+.typechips label{display:flex;align-items:center;gap:4px;padding:4px 9px;border-radius:7px;border:1px solid var(--line2);font-size:12.5px;cursor:pointer;user-select:none}
+.typechips label.on{border-color:var(--accent);background:var(--accentSoft);color:var(--accent2);font-weight:600}
+.typechips input{display:none}
+.usedby{font-size:12px;color:var(--muted);margin-top:2px}
+.empty-state{padding:34px;text-align:center;color:var(--muted)}
+.empty-state .ei{width:46px;height:46px;border-radius:12px;background:var(--panel2);display:grid;place-items:center;margin:0 auto 10px;color:var(--faint)}
+details.adv summary{cursor:pointer;color:var(--muted);font-size:12.5px;margin:4px 0 10px;user-select:none}
+
+/* ---------- step 3 ---------- */
+.s3{display:grid;grid-template-columns:268px 1fr 372px;height:100%;min-height:0}
+.pane{background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.pane.l{border-right:1px solid var(--line)}
+.pane.r{border-left:1px solid var(--line)}
+.pane-h{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.pane-h b{flex:1;font-size:13.5px}
+.pane-b{flex:1;overflow:auto;min-height:0}
+.layers{padding:6px}
+.ly{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:7px;cursor:pointer;font-size:13px;user-select:none}
+.ly:hover{background:var(--panel2)}
+.ly.sel{background:var(--accentSoft);color:var(--accent2)}
+.ly .tw{width:16px;height:16px;display:grid;place-items:center;color:var(--faint);flex:none;border-radius:4px}
+.ly .tw:hover{background:var(--line)}
+.ly .swc{width:12px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.15);flex:none}
+.ly .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ly .cnt{font-size:11px;font-weight:700;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:#fff;display:grid;place-items:center}
+.ly .cnt.w{background:var(--warn)}
+.center{display:flex;flex-direction:column;min-width:0;min-height:0}
+.toolbar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.toolbar .sp{flex:1}
+.toolbar .zl{font-size:12px;color:var(--muted);min-width:42px;text-align:center}
+.stage{flex:1;overflow:auto;min-height:0;display:flex;padding:30px}
+.stage-inner{position:relative;margin:auto;flex:none}
+.rt-host{position:absolute;inset:0}
+.bg-light{background:#FFFFFF}
+.bg-dark{background:#1B2430}
+.bg-grid{background-color:#fff;background-image:linear-gradient(45deg,#EEF1F4 25%,transparent 25%),linear-gradient(-45deg,#EEF1F4 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#EEF1F4 75%),linear-gradient(-45deg,transparent 75%,#EEF1F4 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
+.stage.bg-light,.stage.bg-grid{background-color:#E9EDF2}
+.stage .stage-inner{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 6px 20px rgba(0,0,0,.08);border-radius:4px}
+.selbox,.hovbox{position:absolute;pointer-events:none;border-radius:2px;display:none}
+.selbox{outline:2px solid var(--accent);outline-offset:2px;background:rgba(29,111,232,.06)}
+.hovbox{outline:1.5px dashed rgba(29,111,232,.7);outline-offset:2px}
+.hovtip{position:absolute;pointer-events:none;background:#1B2430;color:#fff;font-size:11.5px;padding:3px 7px;border-radius:5px;white-space:nowrap;display:none;transform:translateY(-100%);margin-top:-6px}
+.simbar{border-top:1px solid var(--line);background:var(--panel);padding:8px 12px;display:flex;align-items:center;gap:10px;min-height:52px;overflow-x:auto}
+.simbar>b{font-size:12.5px;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.simchips{display:flex;gap:8px;flex:1;min-width:0}
+.sc{display:flex;align-items:center;gap:8px;padding:5px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);white-space:nowrap;font-size:12.5px}
+.sc input[type=range]{width:110px;accent-color:var(--accent)}
+.sc .v{font-weight:700;min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
+.sw-tg{width:36px;height:20px;border-radius:999px;border:none;background:#C5CED8;position:relative;padding:0;flex:none;transition:.15s}
+.sw-tg::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sw-tg.on{background:var(--ok)}
+.sw-tg.on::after{left:18px}
+.mini{border:1px solid var(--line2);background:#fff;border-radius:6px;font-size:11px;padding:1px 6px;color:var(--muted)}
+.mini.on{background:var(--accentSoft);color:var(--accent2);border-color:#C9DCFB;font-weight:600}
+.mini.alarm.on{background:var(--errSoft);color:var(--err);border-color:#F0B8B8}
+.crumbs{display:flex;flex-wrap:wrap;gap:2px;align-items:center;font-size:12px;color:var(--muted);padding:10px 14px 0}
+.crumbs a{color:var(--accent2);cursor:pointer;text-decoration:none}
+.crumbs a:hover{text-decoration:underline}
+.insp{padding:12px 14px 30px}
+.insp h4{margin:16px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.fxgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.orient-tb{display:flex;align-items:center;gap:2px;padding:2px 4px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.orient-tb .iconbtn{font-size:16px}
+.orient-tb .rl{min-width:34px;text-align:center;font-size:12px;font-weight:600;color:var(--muted)}
+.orient-tb .fl2.on{background:var(--accentSoft);border-color:#CFE0FB;color:var(--accent2)}
+.pslist{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.psi{display:flex;gap:9px;align-items:center;text-align:left;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;width:100%}
+.psi:hover{border-color:var(--accent);background:var(--accentSoft)}
+.psi .pic{display:flex;gap:2px;flex:none}
+.psi .pic .fi{width:22px;height:22px;border-radius:6px;display:grid;place-items:center}
+.psi .tx{flex:1;min-width:0}
+.psi b{display:block;font-size:12.8px;line-height:1.25}
+.psi span.d{display:block;font-size:11.5px;color:var(--muted);line-height:1.3;margin-top:1px}
+.psi .x{flex:none}
+.pstools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.slot{border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-bottom:8px}
+.slot .sh{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:13px}
+.dl .next{margin-top:2px}
+.fxc{display:flex;gap:9px;align-items:flex-start;text-align:left;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.fxc:hover{border-color:var(--accent);background:var(--accentSoft)}
+.fxc .fi{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}
+.fxc b{display:block;font-size:12.8px;line-height:1.25}
+.fxc span{display:block;font-size:11.5px;color:var(--muted);line-height:1.3;margin-top:2px}
+.eff{border:1px solid var(--line);border-radius:11px;margin-bottom:10px;background:var(--panel);overflow:hidden}
+.eff.open{border-color:#BFD5F7;box-shadow:0 2px 10px rgba(29,111,232,.08)}
+.eff-h{display:flex;align-items:center;gap:9px;padding:9px 10px;cursor:pointer}
+.eff-h .fi{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;flex:none}
+.eff-h .tt{flex:1;min-width:0}
+.eff-h .tt b{display:block;font-size:13px}
+.eff-h .tt span{display:block;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eff-h .tt span.bad{color:var(--warn);font-weight:600}
+.eff-b{padding:12px 12px 4px;border-top:1px solid var(--line);background:#FCFDFE}
+.trow{display:flex;gap:6px;align-items:center;margin-bottom:6px;font-size:12.5px}
+.trow select,.trow input.in{height:30px}
+.pivot{display:grid;grid-template-columns:repeat(3,22px);gap:3px}
+.pivot button{width:22px;height:22px;border:1px solid var(--line2);border-radius:5px;background:#fff;padding:0}
+.pivot button.on{background:var(--accent);border-color:var(--accent)}
+.fxi-color{background:#FDEDEE;color:#D14343}.fxi-blink{background:#FFF3DF;color:#C77F00}.fxi-spin{background:#E7F3FE;color:#1D6FE8}
+.fxi-level{background:#E6F7F6;color:#0E8C84}.fxi-flow{background:#E8F0FF;color:#3956D6}.fxi-move{background:#F1ECFD;color:#6A3FC1}
+.fxi-visible{background:#EEF2F5;color:#4D6275}.fxi-pulse{background:#FDEBF4;color:#C2357D}.fxi-text{background:#EEF7EE;color:#2E7D32}.fxi-click{background:#FFF0E6;color:#C25B0E}
+.allfx .it{display:flex;align-items:center;gap:9px;padding:8px;border-radius:9px;cursor:pointer}
+.allfx .it:hover{background:var(--panel2)}
+.allfx .it .fi{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;flex:none}
+.allfx .it div{flex:1;min-width:0;font-size:12.8px}
+.allfx .it div span{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- step 4 ---------- */
+.s4{display:grid;grid-template-columns:1fr 430px;height:100%;min-height:0}
+.pv{display:flex;flex-direction:column;min-height:0;min-width:0}
+.pv .stage{padding:40px}
+.simpanel{border-top:1px solid var(--line);background:var(--panel);max-height:42%;overflow:auto}
+.simpanel .hd{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1}
+.simpanel .hd b{flex:1;font-size:13.5px}
+.simgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;padding:12px 16px}
+.simcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel2)}
+.simcard .top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.simcard .top b{flex:1;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.simcard .ctl{display:flex;align-items:center;gap:10px}
+.simcard input[type=range]{flex:1;accent-color:var(--accent)}
+.simcard .v{font-weight:700;min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.alarmflag{font-size:11px;font-weight:700;color:var(--err);margin-left:6px}
+.side{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 10px}
+.tabs button{border:none;background:none;padding:12px 10px;font-size:13px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:6px}
+.tabs button.on{color:var(--accent2);border-bottom-color:var(--accent);font-weight:600}
+.badge{font-size:10.5px;font-weight:700;padding:0 6px;height:17px;border-radius:9px;display:inline-grid;place-items:center;color:#fff;background:var(--ok)}
+.badge.w{background:var(--warn)}.badge.e{background:var(--err)}
+.tabc{flex:1;overflow:auto;padding:16px;min-height:0}
+.dl{padding:14px 16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk-list .ci{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.chk-list .ci:last-child{border-bottom:none}
+.chk-list .dot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff;font-size:12px;font-weight:700}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.err{background:var(--err)}.dot.info{background:#7A8B9C}
+.code{width:100%;height:calc(100% - 44px);min-height:300px;resize:none;border:1px solid var(--line);border-radius:8px;padding:10px;font-family:Consolas,"Cascadia Code",monospace;font-size:12px;line-height:1.5;background:#FBFCFD;white-space:pre;tab-size:2}
+.prow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:none}
+.prow .pn{flex:1;min-width:0}
+.prow .pn .in{height:30px;font-size:13px}
+.prow .pn small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+.rt-err{padding:20px;color:var(--err);font-size:13px}
+
+/* ---------- misc ---------- */
+#measure{position:fixed;left:-20000px;top:0;width:400px;height:400px;visibility:hidden;pointer-events:none}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;align-items:center;z-index:100;pointer-events:none}
+.tst{background:#1B2430;color:#fff;padding:9px 14px;border-radius:9px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.2);animation:tin .2s ease-out;max-width:560px}
+.tst.ok{background:#16794B}.tst.err{background:#B33434}
+@keyframes tin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes sw-emu-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,32,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:14px;width:460px;max-width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal .mh{display:flex;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.modal .mh b{flex:1;font-size:15px}
+.modal .mb{padding:18px}
+.modal .mf{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--line);background:var(--panel2)}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.presets button{display:flex;gap:9px;align-items:center;text-align:left;padding:10px;border:1px solid var(--line2);border-radius:9px;background:#fff;font-size:13px}
+.presets button.on{border-color:var(--accent);background:var(--accentSoft);color:var(--accent2);font-weight:600}
+.help h4{margin:14px 0 4px;font-size:14px}
+.help p,.help li{font-size:13.5px;color:#33475B}
+.help ol{padding-left:20px;margin:6px 0}
+@media (max-width:1100px){.s3{grid-template-columns:230px 1fr 330px}.quick{grid-template-columns:1fr 1fr}.s1-grid{grid-template-columns:1fr}.s4{grid-template-columns:1fr 360px}}
+/* shown inside the Widget Library: the page already has a title bar */
+.hosted .brand{display:none}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">S</div>
+    <div><b>Widget Builder</b><small>SmartICS SCADA</small></div>
+  </div>
+  <nav class="stepper" id="stepper"></nav>
+  <div class="top-right">
+    <span class="pill" id="wpill" title="Nama widget">Belum ada widget</span>
+    <button class="btn ghost sm" onclick="openModal('m-help')"><span id="ic-help"></span>Bantuan</button>
+  </div>
+</header>
+
+<main>
+  <!-- STEP 1 -->
+  <section class="step" id="step1">
+    <div class="scroll"><div class="wrap">
+      <h1 class="t">1. Pilih gambar widget</h1>
+      <p class="sub">Mulai dari template siap pakai, atau unggah gambar SVG Anda sendiri (Illustrator, Figma, Inkscape, atau widget SmartICS yang sudah ada).</p>
+      <div id="loaded-card"></div>
+      <div class="s1-grid">
+        <div>
+          <div class="drop" id="drop" onclick="$('#file').click()">
+            <div class="big-ic" id="ic-upload"></div>
+            <h3>Unggah file SVG</h3>
+            <p>Klik di sini atau tarik &amp; lepas file .svg</p>
+          </div>
+          <input type="file" id="file" accept=".svg,image/svg+xml" style="display:none" onchange="onFile(this)">
+          <div class="side-note">
+            <b>Bisa dipakai untuk:</b><br>
+            • Gambar polos (pompa, valve, tangki, pipa, dll.)<br>
+            • Widget SmartICS asli / hasil export — parameter &amp; binding lamanya tetap dipertahankan<br>
+            • File hasil builder ini — semua efek bisa diedit lagi
+          </div>
+        </div>
+        <div>
+          <div class="sec-title"><h3>Template siap pakai</h3><span class="muted" style="font-size:12.5px">Sudah berisi parameter &amp; animasi contoh</span></div>
+          <div class="tpl-grid" id="tpl-grid"></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="step" id="step2">
+    <div class="scroll"><div class="wrap">
+      <h1 class="t">2. Data / Parameter</h1>
+      <p class="sub">Parameter adalah "slot" data dari SmartICS (tag/sensor). Anda cukup membuat slotnya di sini — tag aslinya dipilih nanti di SmartICS saat widget dipasang di dashboard.</p>
+      <div class="card howto">
+        <div><b><span class="k">1</span>Buat parameter</b>Misal "Pompa jalan" (ON/OFF) atau "Level tangki" (angka).</div>
+        <div><b><span class="k">2</span>Hubungkan ke gambar</b>Di langkah 3, klik bagian gambar lalu pilih efek &amp; parameternya.</div>
+        <div><b><span class="k">3</span>Pilih tag di SmartICS</b>Di panel Properties widget, pilih tag untuk tiap parameter.</div>
+      </div>
+      <div class="sec-title"><h3>Tambah parameter cepat</h3></div>
+      <div class="quick" id="quick"></div>
+      <div class="sec-title"><h3>Parameter widget ini <span class="tag" id="pcount">0</span></h3></div>
+      <div class="plist" id="plist"></div>
+    </div></div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="step" id="step3">
+    <div class="s3">
+      <div class="pane l">
+        <div class="pane-h"><b>Bagian gambar</b><span class="tag" id="lcount">0</span></div>
+        <div style="padding:8px 8px 0"><input class="in sm" id="lsearch" placeholder="Cari bagian…" oninput="renderLayers()"></div>
+        <div class="pane-b"><div class="layers" id="layers"></div></div>
+      </div>
+      <div class="center">
+        <div class="toolbar">
+          <button class="btn sm" onclick="addTextHere()" title="Tambah teks yang menampilkan nilai parameter"><span id="ic-addtext"></span>Teks nilai</button>
+          <div class="orient-tb" id="orient-tb" title="Orientasi awal widget (rotasi di SmartICS diatur di langkah 4)">
+            <button class="iconbtn" onclick="rotBy(-90)" title="Putar 90° ke kiri">⟲</button>
+            <span class="rl">0°</span>
+            <button class="iconbtn" onclick="rotBy(90)" title="Putar 90° ke kanan">⟳</button>
+            <button class="btn xs fl2" onclick="setFlip('flipH',!S.widget.flipH)" title="Hadap kanan / hadap kiri (cermin)">⇋ Hadap kiri</button>
+          </div>
+          <span class="sp"></span>
+          <div class="seg" style="padding:2px">
+            <button data-bg="bg-light" onclick="setBg(this.dataset.bg)">Terang</button>
+            <button data-bg="bg-dark" onclick="setBg(this.dataset.bg)">Gelap</button>
+            <button data-bg="bg-grid" onclick="setBg(this.dataset.bg)">Kotak</button>
+          </div>
+          <button class="iconbtn" onclick="zoomBy(1/1.25)" title="Perkecil">−</button>
+          <span class="zl" id="zl">100%</span>
+          <button class="iconbtn" onclick="zoomBy(1.25)" title="Perbesar">+</button>
+          <button class="btn xs" onclick="S.zoom=1;layoutStage()">Pas</button>
+        </div>
+        <div class="stage bg-light" id="stage3" onclick="if(event.target===this)select(null)">
+          <div class="stage-inner bg-light" id="inner3">
+            <div class="rt-host" id="host3"></div>
+            <div class="hovbox" id="hov"></div>
+            <div class="selbox" id="sel"></div>
+            <div class="hovtip" id="hovtip"></div>
+          </div>
+        </div>
+        <div class="simbar"><b><span id="ic-sim"></span>Uji nilai</b><div class="simchips" id="simbar"></div><button class="mini" id="demo3" onclick="toggleDemo()">▶ Demo</button></div>
+      </div>
+      <div class="pane r">
+        <div class="pane-h"><b id="insp-title">Efek &amp; animasi</b></div>
+        <div class="pane-b" id="insp"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="step" id="step4">
+    <div class="s4">
+      <div class="pv">
+        <div class="toolbar">
+          <b style="font-size:13.5px">Preview widget</b>
+          <span class="muted" style="font-size:12.5px">— persis seperti file yang akan diunduh</span>
+          <span class="sp"></span>
+          <div class="seg" style="padding:2px" id="szseg">
+            <button data-sz="real" onclick="setPvSize('real')">Ukuran asli</button>
+            <button data-sz="fit" onclick="setPvSize('fit')">Pas layar</button>
+          </div>
+          <div class="seg" style="padding:2px">
+            <button data-bg="bg-light" onclick="setBg(this.dataset.bg)">Terang</button>
+            <button data-bg="bg-dark" onclick="setBg(this.dataset.bg)">Gelap</button>
+            <button data-bg="bg-grid" onclick="setBg(this.dataset.bg)">Kotak</button>
+          </div>
+        </div>
+        <div class="stage bg-light" id="stage4"><div class="stage-inner bg-light" id="inner4"><div class="rt-host" id="host4"></div></div></div>
+        <div class="simpanel">
+          <div class="hd"><b>Simulasi nilai parameter</b><span class="muted" style="font-size:12px">Geser / klik untuk mencoba. Klik pada widget juga berfungsi.</span><button class="btn sm" id="demo4" onclick="toggleDemo()">▶ Demo otomatis</button></div>
+          <div class="simgrid" id="simgrid"></div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="tabs" id="tabs4">
+          <button data-t="set" onclick="setTab4('set')">Pengaturan</button>
+          <button data-t="props" onclick="setTab4('props')">Properti SmartICS</button>
+          <button data-t="check" onclick="setTab4('check')">Cek <span class="badge" id="chkbadge">✓</span></button>
+          <button data-t="code" onclick="setTab4('code')">Kode</button>
+        </div>
+        <div class="tabc" id="tab4"></div>
+        <div class="dl">
+          <button class="btn primary big" onclick="download()"><span id="ic-dl"></span>Unduh widget (.svg)</button>
+          <div class="muted" style="font-size:12px;text-align:center">Import di SmartICS: menu Widgets → klik ikon grup → Import</div>
+          <button class="btn big next" onclick="nextWidget()">＋ Buat widget berikutnya</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="bottom">
+  <button class="btn" id="bk" onclick="go(S.step-1)">← Kembali</button>
+  <div class="hinttxt" id="hinttxt"></div>
+  <button class="btn primary" id="nx" onclick="nextStep()">Lanjut →</button>
+</footer>
+
+<div id="toast"></div>
+<div id="measure"></div>
+
+<!-- Modal: new parameter -->
+<div class="modal-bg" id="m-param" onclick="if(event.target===this)closeModal('m-param')">
+  <div class="modal">
+    <div class="mh"><b>Parameter baru</b><button class="iconbtn" onclick="closeModal('m-param')">✕</button></div>
+    <div class="mb">
+      <div class="f"><span class="fl">Jenis data</span><div class="presets" id="np-presets"></div></div>
+      <div class="f"><span class="fl">Nama tampilan</span><input class="in" id="np-label" placeholder="misal: Pompa jalan, Level tangki"><small>Nama ini yang muncul di panel Properties SmartICS.</small></div>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeModal('m-param')">Batal</button><button class="btn primary" onclick="confirmNewParam()">Buat &amp; pakai</button></div>
+  </div>
+</div>
+
+<!-- Modal: preset -->
+<div class="modal-bg" id="m-preset" onclick="if(event.target===this)closeModal('m-preset')">
+  <div class="modal">
+    <div class="mh"><b id="ps-title">Preset</b><button class="iconbtn" onclick="closeModal('m-preset')">✕</button></div>
+    <div class="mb" id="ps-body"></div>
+    <div class="mf"><button class="btn" onclick="closeModal('m-preset')">Batal</button><button class="btn primary" id="ps-ok">OK</button></div>
+  </div>
+</div>
+<input type="file" id="preset-file" accept=".json,application/json" style="display:none" onchange="importPresets(this)">
+
+<!-- Modal: help -->
+<div class="modal-bg" id="m-help" onclick="if(event.target===this)closeModal('m-help')">
+  <div class="modal" style="width:620px">
+    <div class="mh"><b>Cara pakai Widget Builder</b><button class="iconbtn" onclick="closeModal('m-help')">✕</button></div>
+    <div class="mb help">
+      <ol>
+        <li><b>Gambar</b> — pilih template atau unggah SVG.</li>
+        <li><b>Data</b> — buat parameter (slot data). Contoh: <i>Pompa jalan</i> (ON/OFF), <i>Level</i> (angka).</li>
+        <li><b>Animasi</b> — klik bagian gambar, pilih efek (warna, kedip, putar, level, aliran, dll.), lalu pilih parameternya. Hasilnya langsung terlihat; geser nilai di bar "Uji nilai".</li>
+        <li><b>Preview &amp; Unduh</b> — cek tampilan dengan simulasi, isi nama widget, lalu unduh file .svg.</li>
+      </ol>
+      <h4>Memasang di SmartICS</h4>
+      <p>Menu Widgets → klik ikon grup tujuan → <b>Import</b> → pilih file. Saat widget dipasang di dashboard, buka tab Properties lalu pilih tag untuk tiap parameter.</p>
+      <h4>Preset efek</h4>
+      <p>Di langkah 3, pilih bagian gambar lalu klik salah satu <b>Preset efek</b> (mis. "Valve buka/tutup + klik"). Anda cukup memilih parameter untuk tiap slot. Efek yang sudah Anda atur juga bisa disimpan sebagai preset sendiri dengan tombol <b>Simpan efek bagian ini jadi preset</b>.</p>
+      <h4>Orientasi</h4>
+      <p>Tombol ⟲ ⟳ dan ⇋ di atas kanvas (atau tab Pengaturan di langkah 4) memutar gambar 90° atau mencerminkannya (hadap kiri/kanan) secara permanen di file hasil.</p>
+      <h4>Mengedit lagi</h4>
+      <p>File hasil builder menyimpan data proyek (opsi di tab Pengaturan). Unggah file itu lagi di langkah 1, semua efek bisa diubah kembali.</p>
+      <h4>Tips</h4>
+      <p>• Efek <b>Aliran</b> paling cocok untuk pipa; efek <b>Level isi</b> dipasang ke bentuk bagian dalam tangki.<br>• Centang <b>"bisa diubah di SmartICS"</b> agar warna/batas muncul sebagai pengaturan di panel Properties.<br>• Kondisi <b>"Saat parameter alarm"</b> memakai status alarm dari SmartICS (HiHi/Hi/Lo/LoLo/Alarm).</p>
+    </div>
+  </div>
+</div>
+
+<script src="vue.global.prod.js"></script>
+<script>
+'use strict';
+/* =====================================================================
+   SmartICS Widget Builder — wizard 4 langkah
+   Output: SVG widget SmartICS (<server> + <properties> + <translations>,
+   Vue directives v-bind / v-on), kompatibel dengan widget asli.
+   ===================================================================== */
+
+const NS = {
+  svg: 'http://www.w3.org/2000/svg',
+  xmlns: 'http://www.w3.org/2000/xmlns/',
+  vbind: 'https://vuejs.org/v-bind',
+  von: 'https://vuejs.org/v-on',
+  vif: 'https://vuejs.org/v-if',
+  vfor: 'https://vuejs.org/v-for',
+  server: 'https://server.io/',
+  xlink: 'http://www.w3.org/1999/xlink'
+};
+const META_ID = 'smartics-widget-builder';
+
+const S = {
+  step: 1,
+  doc: null,
+  fileName: '',
+  widget: { alias: 'WidgetBaru', width: 100, height: 100, minW: 10, minH: 10, tooltip: true, embed: true, rot: 0, flipH: false, flipV: false, uprightText: true, rtRotate: true, rtFlip: true, rtSquare: true },
+  params: [],
+  passProps: [],
+  passTrans: null,
+  effects: [],
+  sim: {},
+  selected: null,
+  openEff: null,
+  info: {},
+  layers: [],
+  layerMap: new Map(),
+  collapsed: new Set(),
+  created: new Set(),
+  autoSeq: 1,
+  uidSeq: 1,
+  zoom: 1,
+  bg: 'bg-light',
+  pvSize: 'fit',
+  tab4: 'set',
+  runtimes: new Set(),
+  demo: null,
+  lastBuild: null
+};
+
+/* ---------------- tiny helpers ---------------- */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const h = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const clone = o => JSON.parse(JSON.stringify(o));
+const r1 = n => Math.round(n * 10) / 10;
+const r2 = n => Math.round(n * 100) / 100;
+const truthy = v => v === true || (typeof v === 'number' && v !== 0) || (typeof v === 'string' && v !== '' && v !== '0' && v.toLowerCase() !== 'false');
+function getPath(o, p) { return p.split('.').reduce((a, k) => a == null ? a : a[k], o); }
+function setPath(o, p, v) { const ks = p.split('.'); let a = o; for (let i = 0; i < ks.length - 1; i++) { if (a[ks[i]] == null) a[ks[i]] = {}; a = a[ks[i]]; } a[ks[ks.length - 1]] = v; }
+function deepMerge(a, b) { for (const k in b) { const v = b[k]; if (v && typeof v === 'object' && !Array.isArray(v)) a[k] = deepMerge(a[k] && typeof a[k] === 'object' ? a[k] : {}, v); else a[k] = clone(v ?? null) ?? v; } return a; }
+const _cx = document.createElement('canvas').getContext('2d');
+function toHex(c) {
+  if (!c) return '#000000';
+  c = String(c).trim();
+  if (/^#[0-9a-f]{3}$/i.test(c)) return '#' + [...c.slice(1)].map(x => x + x).join('').toUpperCase();
+  if (/^#[0-9a-f]{6,8}$/i.test(c)) return c.slice(0, 7).toUpperCase();
+  _cx.fillStyle = '#000000'; _cx.fillStyle = c; const v = _cx.fillStyle;
+  if (v.startsWith('#')) return v.toUpperCase();
+  const m = v.match(/rgba?\(([^)]+)\)/);
+  if (m) return '#' + m[1].split(',').slice(0, 3).map(x => Math.round(parseFloat(x)).toString(16).padStart(2, '0')).join('').toUpperCase();
+  return '#000000';
+}
+const hex8 = c => toHex(c) + 'FF';
+const jsStr = s => "'" + String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, ' ') + "'";
+function camel(s) {
+  const w = String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+  if (!w.length) return 'param';
+  let r = w.map((x, i) => i ? x[0].toUpperCase() + x.slice(1) : x[0].toLowerCase() + x.slice(1)).join('');
+  if (/^[0-9]/.test(r)) r = 'p' + r;
+  return r.slice(0, 40);
+}
+const RESERVED = new Set('state format toggle setValue input openDetails Math Number String Boolean Date JSON Array Object value config true false null undefined this new class function return if else var let const in of for while do switch case default delete typeof void with yield await try catch finally throw break continue export import super extends enum instanceof window document'.split(' '));
+function takenNames() {
+  const t = new Set(RESERVED);
+  S.params.forEach(p => t.add(p.name));
+  S.passProps.forEach(p => p && p.name && t.add(p.name));
+  S.effects.forEach(e => Object.values(e.names || {}).forEach(n => t.add(n)));
+  return t;
+}
+function uniqueName(base) {
+  const t = takenNames(); base = base || 'param';
+  let n = base, i = 2;
+  while (t.has(n)) n = base + (i++);
+  return n;
+}
+function icon(name, size) {
+  const P = {
+    upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+    help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+    color: '<path d="M12 2.7l5.7 5.6a8 8 0 1 1-11.3 0z"/>',
+    blink: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+    spin: '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/>',
+    level: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M6 12.5c2-1 4 1 6 0s4-1 6 0"/><path d="M6 16.5h12"/>',
+    flow: '<path d="M9.6 4.6A2 2 0 1 1 11 8H2m10.6 11.4A2 2 0 1 0 14 16H2m15.7-8.3A2.5 2.5 0 1 1 19.5 12H2"/>',
+    move: '<polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/>',
+    visible: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+    pulse: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+    text: '<polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>',
+    click: '<path d="M3 3l7.1 17 2.5-7.4 7.4-2.5L3 3z"/><path d="M13 13l6 6"/>',
+    trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/>',
+    db: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.7-4 3-9 3s-9-1.3-9-3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/>',
+    toggle: '<rect x="1" y="6" width="22" height="12" rx="6"/><circle cx="16" cy="12" r="3"/>',
+    gauge: '<path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',
+    hash: '<line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>',
+    font: '<path d="M4 20h4M6 20L12 4l6 16M16 20h4M8.5 14h7"/>',
+    chevR: '<polyline points="9 18 15 12 9 6"/>',
+    chevD: '<polyline points="6 9 12 15 18 9"/>',
+    plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+    pointer: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>'
+  };
+  const s = size || 18;
+  return `<svg class="ic" style="width:${s}px;height:${s}px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[name] || ''}</svg>`;
+}
+function toast(msg, type = '') {
+  const d = document.createElement('div');
+  d.className = 'tst ' + type; d.textContent = msg;
+  $('#toast').appendChild(d);
+  setTimeout(() => d.remove(), type === 'err' ? 5000 : 2600);
+}
+function openModal(id) { $('#' + id).classList.add('show'); }
+function closeModal(id) { $('#' + id).classList.remove('show'); }
+
+/* ---------------- parameter types ---------------- */
+const PTYPES = {
+  Boolean: { name: 'ON/OFF', icon: 'toggle', bg: '#EEF7EE', fg: '#2E7D32' },
+  Float: { name: 'Angka desimal', icon: 'gauge', bg: '#EAF2FE', fg: '#1559C4' },
+  Integer: { name: 'Angka bulat', icon: 'hash', bg: '#F3EEFD', fg: '#6A3FC1' },
+  String: { name: 'Teks', icon: 'font', bg: '#FFF4E5', fg: '#A15C00' }
+};
+const QUICK = [
+  { types: ['Boolean'], label: 'Status', title: 'Status ON/OFF', ex: 'Pompa jalan, valve buka, alarm, trip' },
+  { types: ['Float', 'Integer'], label: 'Nilai', title: 'Nilai analog', ex: 'Suhu, tekanan, level, flow, kecepatan' },
+  { types: ['Integer'], label: 'Angka', title: 'Angka bulat', ex: 'Mode, langkah proses, jumlah' }
+];
+function makeParam(o) {
+  const p = Object.assign({ name: '', label: 'Parameter', types: ['Float'], access: 'R', simMin: 0, simMax: 100, eu: '', imported: false }, o);
+  if (!p.name) p.name = uniqueName(camel(p.label));
+  return p;
+}
+function initSim(p) {
+  const t = p.types[0];
+  if (!S.sim[p.name]) S.sim[p.name] = { value: t === 'Boolean' ? false : t === 'String' ? 'Teks' : r1((p.simMin + p.simMax) / 2), auto: false, alarm: false };
+}
+const isBoolParam = n => { const p = S.params.find(x => x.name === n); return p ? p.types[0] === 'Boolean' : false; };
+const pLabel = n => (S.params.find(p => p.name === n) || {}).label || n || '?';
+
+/* =====================================================================
+   EFFECTS
+   ===================================================================== */
+const SPEED = { lambat: 1.6, normal: 0.9, cepat: 0.45 };
+const FLOWSPEED = { lambat: 2.2, normal: 1.1, cepat: 0.5 };
+const trigDefault = (kind = 'on') => ({ param: '', kind, op: '>', val: 50 });
+
+const FX = {
+  color: { name: 'Warna dinamis', desc: 'Warna berubah sesuai status/nilai', icon: 'color',
+    defaults: () => ({ mode: 'onoff', target: 'fill', trig: trigDefault(), onColor: '#43A047', offColor: '#9E9E9E', offOriginal: true, param: '',
+      rows: [{ op: '>=', val: 80, color: '#E53935' }, { op: '>=', val: 50, color: '#FFB300' }], elseColor: '#43A047', elseOriginal: true,
+      minColor: '#9E9E9E', maxColor: '#43A047', expose: true }) },
+  blink: { name: 'Kedip / Alarm', desc: 'Berkedip saat alarm/kondisi', icon: 'blink',
+    defaults: () => ({ trig: trigDefault(), speed: 'normal', soft: false, useColor: true, color: '#E53935', expose: true }) },
+  spin: { name: 'Putar', desc: 'Kipas, impeller, motor', icon: 'spin',
+    defaults: () => ({ trig: trigDefault(), speedParam: '', speedMax: 100, dur: 1.2, dir: 'cw', ox: 50, oy: 50, expose: false }) },
+  level: { name: 'Level isi', desc: 'Tinggi cairan tangki / bar', icon: 'level',
+    defaults: () => ({ param: '', range: 'fixed', min: 0, max: 100, dir: 'up', liquid: false, liquidColor: '#4CAFF9', expose: false }) },
+  flow: { name: 'Aliran', desc: 'Animasi aliran pada pipa', icon: 'flow',
+    defaults: () => ({ trig: trigDefault(), mode: 'overlay', color: '#FFFFFF', orient: 'auto', speed: 'normal', dir: 'fwd', expose: false }) },
+  move: { name: 'Geser posisi', desc: 'Bergerak sesuai nilai', icon: 'move',
+    defaults: () => ({ param: '', range: 'fixed', min: 0, max: 100, dx: 50, dy: 0, smooth: true, expose: false }) },
+  visible: { name: 'Tampil / Sembunyi', desc: 'Muncul hanya saat kondisi', icon: 'visible',
+    defaults: () => ({ trig: trigDefault(), show: 'show' }) },
+  pulse: { name: 'Denyut', desc: 'Membesar-mengecil saat aktif', icon: 'pulse',
+    defaults: () => ({ trig: trigDefault(), scale: 1.12, speed: 'normal' }) },
+  text: { name: 'Tampilkan nilai', desc: 'Angka / teks dari parameter', icon: 'text',
+    defaults: () => ({ param: '', mode: 'number', decimals: 1, unit: 'static', unitText: '', prefix: '', trueText: 'ON', falseText: 'OFF' }) },
+  click: { name: 'Aksi klik', desc: 'Detail, toggle, kirim nilai', icon: 'click',
+    defaults: () => ({ param: '', action: 'details', value: 1 }) }
+};
+const FX_ORDER = ['color', 'blink', 'spin', 'level', 'flow', 'text', 'click', 'visible', 'pulse', 'move'];
+
+function fxIcon(type, size = 16) { return `<span class="fi fxi-${type}">${icon(FX[type].icon, size)}</span>`; }
+
+function newEffect(type, elId, cfg) {
+  const e = { uid: 'f' + (S.uidSeq++), el: elId, type, cfg: deepMerge(FX[type].defaults(), cfg || {}), names: {}, labels: {} };
+  return e;
+}
+
+/* =====================================================================
+   LOADING SVG
+   ===================================================================== */
+const SKIP_TAGS = new Set(['defs', 'style', 'metadata', 'title', 'desc', 'script', 'clipPath', 'mask', 'linearGradient', 'radialGradient', 'pattern', 'filter', 'symbol', 'marker', 'server', 'properties', 'translations', 'tspan', 'stop', 'textPath']);
+const GFX_TAGS = new Set(['g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'text', 'image', 'use', 'svg', 'foreignObject', 'a', 'switch']);
+const GROUPISH = new Set(['g', 'svg', 'a', 'switch']);
+
+function fixNamespaces(text) {
+  text = text.replace(/(\s(?:v-else|v-cloak|v-once))(?=[\s\/>])(?!\s*=)/g, '$1=""');   // Vue allows it without a value, XML does not
+  const m = text.match(/<svg\b[^>]*>/);
+  if (!m) return text;
+  let tag = m[0], add = '';
+  const used = new Set();
+  (text.match(/\s(v-[a-z-]+):[A-Za-z_][\w.\-]*\s*=/g) || []).forEach(x => used.add(x.trim().split(':')[0]));
+  if (/\sxlink:href\s*=/.test(text)) used.add('xlink');
+  used.forEach(pfx => {
+    if (!new RegExp('xmlns:' + pfx + '\\s*=').test(tag)) add += ` xmlns:${pfx}="${pfx === 'xlink' ? NS.xlink : 'https://vuejs.org/' + pfx}"`;
+  });
+  if (!/\sxmlns\s*=/.test(tag)) add += ` xmlns="${NS.svg}"`;
+  if (!add) return text;
+  const nt = tag.replace(/\/?>$/, s => add + s);
+  return text.replace(tag, nt);
+}
+
+function lenientJSON(t) {
+  t = String(t || '').trim();
+  try { return JSON.parse(t); } catch (e) { }
+  return JSON.parse(t.replace(/,\s*([\]}])/g, '$1'));
+}
+
+function decodeMeta(s) { return JSON.parse(decodeURIComponent(escape(atob(s.trim())))); }
+function encodeMeta(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }
+
+/* Illustrator and Figma put colours in <style>; SmartICS drops that block, so simple rules are written onto the shapes */
+function inlineStyles(root) {
+  [...root.getElementsByTagName('style')].forEach(st => {
+    const css = (st.textContent || '').replace(/\/\*[\s\S]*?\*\//g, '');
+    if (/@/.test(css)) return;
+    let all = true;
+    css.replace(/([^{}]+)\{([^{}]*)\}/g, (m, sel, body) => {
+      sel.split(',').map(x => x.trim()).filter(Boolean).forEach(q => {
+        if (/[:>~+]/.test(q)) { all = false; return; }
+        let list; try { list = root.querySelectorAll(q); } catch (e) { all = false; return; }
+        list.forEach(n => { const own = n.getAttribute('style') || ''; n.setAttribute('style', body.trim().replace(/;?$/, ';') + own); });
+      });
+      return m;
+    });
+    if (all) st.remove();
+  });
+}
+function resetState() {
+  stopDemo();
+  Object.assign(S, { doc: null, params: [], passProps: [], passTrans: null, effects: [], sim: {}, selected: null, openEff: null, info: {}, layers: [], created: new Set(), autoSeq: 1, uidSeq: 1, zoom: 1 });
+  S.layerMap = new Map(); S.collapsed = new Set();
+  S.widget = { alias: 'WidgetBaru', width: 100, height: 100, minW: 10, minH: 10, tooltip: true, embed: true, rot: 0, flipH: false, flipV: false, uprightText: true, rtRotate: true, rtFlip: true, rtSquare: true };
+  S.pvRot = 0; S.pvFace = 'right';
+  S.dlText = null;
+}
+
+function loadSVGText(text, fileName, tpl) {
+  text = String(text).replace(/^\uFEFF/, '');
+  text = fixNamespaces(text.replace(/<\?xml[^?]*\?>/, '').replace(/<!DOCTYPE[^>]*>/i, '').trim());
+  const xml = new DOMParser().parseFromString(text, 'image/svg+xml');
+  const perr = xml.getElementsByTagName('parsererror')[0];
+  if (perr || !xml.documentElement || xml.documentElement.localName !== 'svg') {
+    toast('File SVG tidak valid: ' + (perr ? perr.textContent.split('\n')[0].slice(0, 160) : 'elemen <svg> tidak ditemukan'), 'err');
+    return false;
+  }
+  const root = xml.documentElement;
+
+  // 1) project made with this builder → restore everything
+  const meta = [...root.getElementsByTagName('metadata')].find(m => m.getAttribute('id') === META_ID);
+  if (meta) {
+    try { restoreProject(decodeMeta(meta.textContent)); toast('Proyek builder dimuat — semua efek bisa diedit lagi', 'ok'); return true; }
+    catch (e) { console.warn(e); toast('Data proyek di file ini rusak; dimuat sebagai gambar biasa', 'err'); }
+  }
+
+  resetState();
+  S.fileName = fileName || 'widget';
+  const server = [...root.children].find(c => c.localName === 'server');
+  const vb = parseVB(root);
+  if (server) {
+    const g = a => server.getAttribute(a);
+    S.widget.alias = g('Alias') || S.fileName;
+    S.widget.width = +g('Width') || Math.round(vb.w);
+    S.widget.height = +g('Height') || Math.round(vb.h);
+    S.widget.minW = +g('MinWidth') || 10;
+    S.widget.minH = +g('MinHeight') || 10;
+    S.widget.tooltip = (g('TooltipOn') || 'true') !== 'false';
+    const tr = [...server.children].find(c => c.localName === 'translations');
+    if (tr) { try { S.passTrans = lenientJSON(tr.textContent); } catch (e) { toast('Bagian <translations> tidak bisa dibaca dan akan dibuat ulang', 'err'); } }
+    const pr = [...server.children].find(c => c.localName === 'properties');
+    if (pr) {
+      try {
+        const arr = lenientJSON(pr.textContent || '[]');
+        (Array.isArray(arr) ? arr : []).forEach(p => {
+          if (p && p.type === 'parameter') {
+            const lk = p.label || p.name;
+            const lbl = (S.passTrans && S.passTrans.enUs && S.passTrans.enUs[lk]) || lk;
+            const types = (p.options && Array.isArray(p.options.type) && p.options.type.length) ? p.options.type.map(t => t === 'Bool' ? 'Boolean' : t) : ['Float'];
+            S.params.push(makeParam({ name: p.name, label: lbl, labelKey: lk, types, access: (p.options && p.options.access) || 'R', imported: true, raw: p }));
+          } else if (p) S.passProps.push(p);
+        });
+      } catch (e) { toast('Bagian <properties> widget ini tidak bisa dibaca', 'err'); }
+    }
+    server.remove();
+  } else {
+    S.widget.alias = (fileName || 'WidgetBaru').replace(/\.svg$/i, '');
+    let w = vb.w, hh = vb.h; const mx = Math.max(w, hh);
+    const sc = mx > 300 ? 200 / mx : mx < 40 ? 100 / mx : 1;
+    S.widget.width = Math.max(10, Math.round(w * sc)); S.widget.height = Math.max(10, Math.round(hh * sc));
+  }
+  if (!root.getAttribute('viewBox')) root.setAttribute('viewBox', `0 0 ${vb.w} ${vb.h}`);
+  inlineStyles(root);
+  S.doc = xml;
+  indexLayers();
+  measure();
+  S.params.forEach(initSim);
+  if (tpl) applyTemplate(tpl);
+  if (needSquare()) { const m = Math.max(S.widget.width, S.widget.height); S.widget.width = S.widget.height = m; }
+  afterLoad();
+  return true;
+}
+
+function parseVB(root) {
+  const vb = (root.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+  if (vb.length === 4 && vb.every(n => !isNaN(n)) && vb[2] > 0 && vb[3] > 0) return { x: vb[0], y: vb[1], w: vb[2], h: vb[3] };
+  const w = parseFloat(root.getAttribute('width')) || 100, hh = parseFloat(root.getAttribute('height')) || 100;
+  return { x: 0, y: 0, w, h: hh };
+}
+const docVB = () => parseVB(S.doc.documentElement);
+/* orientation (static rotation + mirror) */
+const normRot = r => ((Math.round(+r || 0) % 360) + 360) % 360;
+/* SmartICS-side rotation (Rotation component) already present in an imported widget? */
+const hasOwnRotation = () => S.passProps.some(p => p && p.component && p.component.type === 'Rotation');
+const rtRotOn = () => !!S.widget.rtRotate && !hasOwnRotation();
+const needSquare = () => rtRotOn() && !!S.widget.rtSquare;
+const hasOrient = () => !!(normRot(S.widget.rot) || S.widget.flipH || S.widget.flipV) || (needSquare() && (() => { const d = docVB(); return !!(d.x || d.y || d.w !== d.h); })());
+function outVB(rot, square) {
+  const vb = docVB();
+  const r = normRot(rot == null ? S.widget.rot : rot);
+  let o = vb;
+  if (r || S.widget.flipH || S.widget.flipV) {
+    const a = r * Math.PI / 180, c = Math.abs(Math.cos(a)), sn = Math.abs(Math.sin(a));
+    o = { x: 0, y: 0, w: r2(vb.w * c + vb.h * sn), h: r2(vb.w * sn + vb.h * c) };
+  }
+  if (square == null ? needSquare() : square) { const m = Math.max(o.w, o.h); o = { x: 0, y: 0, w: m, h: m }; }
+  return o;
+}
+
+function restoreProject(o) {
+  resetState();
+  const xml = new DOMParser().parseFromString(o.doc, 'image/svg+xml');
+  if (xml.getElementsByTagName('parsererror').length) throw new Error('doc');
+  S.doc = xml;
+  S.fileName = o.fileName || 'widget';
+  Object.assign(S.widget, o.widget || {});
+  if (o.widget && !('rtRotate' in o.widget)) Object.assign(S.widget, { rtRotate: false, rtFlip: false });
+  S.params = (o.params || []).map(p => makeParam(p));
+  S.passProps = o.passProps || [];
+  S.passTrans = o.passTrans || null;
+  S.effects = o.effects || [];
+  S.created = new Set(o.created || []);
+  S.autoSeq = o.autoSeq || 1;
+  S.uidSeq = o.uidSeq || (S.effects.length + 1);
+  S.effects.forEach(e => { e.cfg = deepMerge(FX[e.type].defaults(), e.cfg || {}); e.names = e.names || {}; e.labels = e.labels || {}; });
+  indexLayers();
+  measure();
+  S.params.forEach(initSim);
+  afterLoad();
+}
+
+function indexLayers() {
+  const root = S.doc.documentElement;
+  const seen = new Set();
+  S.layers = []; S.layerMap = new Map();
+  const walk = (node, depth, parentId) => {
+    for (const c of [...node.children]) {
+      const t = c.localName;
+      if (SKIP_TAGS.has(t) || !GFX_TAGS.has(t)) continue;
+      let id = c.getAttribute('id');
+      if (!id || seen.has(id)) { id = '__a' + (S.autoSeq++); c.setAttribute('id', id); }
+      seen.add(id);
+      const L = { id, tag: t, depth, parent: parentId, kids: [] };
+      S.layers.push(L); S.layerMap.set(id, L);
+      if (parentId) S.layerMap.get(parentId).kids.push(id);
+      if (GROUPISH.has(t)) walk(c, depth + 1, id);
+    }
+  };
+  walk(root, 0, null);
+  // collapse deep groups by default
+  S.layers.forEach(L => { if (GROUPISH.has(L.tag) && L.depth >= 1 && L.kids.length > 6) S.collapsed.add(L.id); });
+  // drop effects pointing to removed elements
+  S.effects = S.effects.filter(e => S.layerMap.has(e.el));
+}
+
+function docNode(id) { return S.doc ? S.doc.documentElement.querySelector('[id="' + CSS.escape(id) + '"]') : null; }
+
+/* measure bounding boxes & computed colours of every element */
+function measure() {
+  const host = $('#measure');
+  host.innerHTML = '';
+  const svg = document.importNode(S.doc.documentElement, true);
+  svg.setAttribute('width', '400'); svg.setAttribute('height', '400');
+  host.appendChild(svg);
+  S.info = {};
+  const rootM = svg.getScreenCTM();
+  const tf = (bb, m) => {
+    const pts = [[bb.x, bb.y], [bb.x + bb.width, bb.y], [bb.x, bb.y + bb.height], [bb.x + bb.width, bb.y + bb.height]].map(([x, y]) => ({ x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f }));
+    const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+    return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+  };
+  S.layers.forEach(L => {
+    const el = svg.querySelector('[id="' + CSS.escape(L.id) + '"]');
+    if (!el) return;
+    const inf = { tag: L.tag };
+    try {
+      const bb = el.getBBox();
+      inf.bb = { x: bb.x, y: bb.y, w: bb.width, h: bb.height };
+      const em = el.getScreenCTM(), pm = el.parentNode.getScreenCTM ? el.parentNode.getScreenCTM() : rootM;
+      if (em && pm && rootM) {
+        inf.pbb = tf(bb, pm.inverse().multiply(em));
+        inf.rbb = tf(bb, rootM.inverse().multiply(em));
+      }
+    } catch (e) { }
+    try {
+      const cs = getComputedStyle(el);
+      inf.fill = cs.fill; inf.stroke = cs.stroke; inf.sw = parseFloat(cs.strokeWidth) || 0;
+    } catch (e) { }
+    if (L.tag === 'text') inf.text = (el.textContent || '').trim().slice(0, 30);
+    S.info[L.id] = inf;
+  });
+  host.innerHTML = '';
+}
+
+const paintNone = v => !v || v === 'none' || v.startsWith('url(') || v === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(v);
+
+function elLabel(id, short) {
+  const L = S.layerMap.get(id);
+  if (!L) return id;
+  if (!id.startsWith('__')) return short && id.length > 26 ? id.slice(0, 24) + '…' : id;
+  const names = { g: 'Grup', path: 'Bentuk', rect: 'Persegi', circle: 'Lingkaran', ellipse: 'Elips', line: 'Garis', polyline: 'Garis', polygon: 'Poligon', text: 'Teks', image: 'Gambar', use: 'Simbol', svg: 'Grup', foreignObject: 'Objek', a: 'Link', switch: 'Grup' };
+  const inf = S.info[id] || {};
+  if (L.tag === 'text' && inf.text) return 'Teks "' + inf.text.slice(0, 16) + '"';
+  return names[L.tag] || L.tag;
+}
+
+function afterLoad() {
+  S.selected = null; S.openEff = null;
+  renderAll();
+  toast(`Gambar dimuat: ${S.layers.length} bagian, ${S.params.length} parameter`, 'ok');
+  go(2);
+}
+
+function onFile(input) {
+  const f = input.files[0]; input.value = '';
+  if (!f) return;
+  if (S.doc && !confirm('Ganti gambar? Parameter dan efek yang sekarang akan dihapus.')) return;
+  const rd = new FileReader();
+  rd.onload = e => loadSVGText(e.target.result, f.name.replace(/\.svg$/i, ''));
+  rd.readAsText(f);
+}
+(function setupDrop() {
+  const d = document.getElementById('drop');
+  ['dragenter', 'dragover'].forEach(ev => d.addEventListener(ev, e => { e.preventDefault(); d.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => d.addEventListener(ev, e => { e.preventDefault(); d.classList.remove('over'); }));
+  d.addEventListener('drop', e => {
+    const f = e.dataTransfer.files[0];
+    if (!f) return;
+    if (!/\.svg$/i.test(f.name) && f.type !== 'image/svg+xml') { toast('Hanya file .svg yang didukung', 'err'); return; }
+    if (S.doc && !confirm('Ganti gambar? Parameter dan efek yang sekarang akan dihapus.')) return;
+    const rd = new FileReader();
+    rd.onload = ev => loadSVGText(ev.target.result, f.name.replace(/\.svg$/i, ''));
+    rd.readAsText(f);
+  });
+})();
+
+/* =====================================================================
+   TEMPLATES
+   ===================================================================== */
+const SVGH = '<svg xmlns="http://www.w3.org/2000/svg" ';
+const blade = (d, n, cx, cy, fill) => Array.from({ length: n }, (_, i) => `<path d="${d}" fill="${fill}"${i ? ` transform="rotate(${360 / n * i} ${cx} ${cy})"` : ''}/>`).join('');
+const TEMPLATES = [
+  { id: 'tank', name: 'Tangki + level', desc: 'Level naik-turun, warna saat penuh/kosong',
+    svg: SVGH + 'viewBox="0 0 100 140"><rect id="badan-tangki" x="8" y="6" width="84" height="128" rx="14" fill="#ECEFF1" stroke="#8E9BA4" stroke-width="3"/><rect id="cairan" x="13" y="11" width="74" height="118" rx="10" fill="#4CAFF9"/><rect id="kilau" x="20" y="16" width="7" height="108" rx="3.5" fill="#FFFFFF" opacity="0.35"/><g id="skala" stroke="#607D8B" stroke-width="1.4" stroke-linecap="round"><line x1="79" y1="30" x2="86" y2="30"/><line x1="82" y1="50" x2="86" y2="50"/><line x1="79" y1="70" x2="86" y2="70"/><line x1="82" y1="90" x2="86" y2="90"/><line x1="79" y1="110" x2="86" y2="110"/></g><rect id="kotak-nilai" x="26" y="60" width="48" height="22" rx="5" fill="#FFFFFF" opacity="0.9"/><text id="teks-level" x="50" y="75.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#263238">50.0 %</text></svg>',
+    params: [{ name: 'level', label: 'Level tangki', types: ['Float', 'Integer'], simMin: 0, simMax: 100, eu: '%' }],
+    effects: [['cairan', 'level', { param: 'level' }], ['cairan', 'color', { mode: 'threshold', param: 'level', rows: [{ op: '>=', val: 90, color: '#E53935' }, { op: '<=', val: 10, color: '#FFB300' }], elseOriginal: true }], ['teks-level', 'text', { param: 'level', mode: 'number', decimals: 1, unit: 'static', unitText: '%' }]] },
+  { id: 'pump', name: 'Pompa', desc: 'Impeller berputar + lampu status',
+    svg: SVGH + 'viewBox="0 0 100 100"><path id="dudukan" d="M26 78 H74 L82 94 H18 Z" fill="#90A4AE"/><rect id="pipa-keluar" x="56" y="6" width="18" height="28" fill="#CFD8DC" stroke="#8E9BA4" stroke-width="2"/><rect id="pipa-masuk" x="4" y="43" width="24" height="18" fill="#CFD8DC" stroke="#8E9BA4" stroke-width="2"/><circle id="rumah-pompa" cx="50" cy="52" r="30" fill="#ECEFF1" stroke="#8E9BA4" stroke-width="3"/><g id="impeller"><circle cx="50" cy="52" r="23" fill="none"/>' + blade('M50 52 C 46 43, 47 34, 54 30 C 58 38, 56 46, 50 52 Z', 5, 50, 52, '#4CAFF9') + '<circle cx="50" cy="52" r="5" fill="#607D8B"/></g><circle id="lampu-status" cx="84" cy="84" r="7" fill="#9E9E9E" stroke="#FFFFFF" stroke-width="2"/></svg>',
+    params: [{ name: 'run', label: 'Pompa jalan', types: ['Boolean'] }],
+    effects: [['impeller', 'spin', { trig: { param: 'run', kind: 'on' }, dur: 0.9 }], ['lampu-status', 'color', { mode: 'onoff', trig: { param: 'run', kind: 'on' }, onColor: '#43A047' }], ['rumah-pompa', 'click', { param: 'run', action: 'details' }]] },
+  { id: 'fan', name: 'Kipas', desc: 'Kecepatan putar dari parameter',
+    svg: SVGH + 'viewBox="0 0 100 100"><rect id="rangka" x="4" y="4" width="92" height="92" rx="16" fill="#ECEFF1" stroke="#8E9BA4" stroke-width="3"/><circle id="lingkar" cx="50" cy="50" r="40" fill="#FFFFFF" stroke="#B0BEC5" stroke-width="2"/><g id="baling"><circle cx="50" cy="50" r="37" fill="none"/>' + blade('M50 50 C 38 42, 40 18, 54 14 C 63 26, 58 42, 50 50 Z', 3, 50, 50, '#4CAFF9') + '</g><circle id="poros" cx="50" cy="50" r="7" fill="#607D8B"/></svg>',
+    params: [{ name: 'run', label: 'Kipas jalan', types: ['Boolean'] }, { name: 'speed', label: 'Kecepatan', types: ['Float', 'Integer'], simMin: 0, simMax: 100, eu: '%' }],
+    effects: [['baling', 'spin', { trig: { param: 'run', kind: 'on' }, speedParam: 'speed', speedMax: 100, dur: 0.5 }], ['rangka', 'click', { param: 'speed', action: 'details' }]] },
+  { id: 'valve', name: 'Valve', desc: 'Hijau buka / merah tutup, klik untuk toggle',
+    svg: SVGH + 'viewBox="0 0 100 100"><rect id="pipa-kiri" x="2" y="56" width="20" height="16" fill="#CFD8DC" stroke="#8E9BA4" stroke-width="2"/><rect id="pipa-kanan" x="78" y="56" width="20" height="16" fill="#CFD8DC" stroke="#8E9BA4" stroke-width="2"/><line id="batang" x1="50" y1="30" x2="50" y2="64" stroke="#607D8B" stroke-width="4"/><rect id="aktuator" x="32" y="12" width="36" height="18" rx="3" fill="#90A4AE"/><path id="badan-valve" d="M22 46 L50 64 L22 82 Z M78 46 L50 64 L78 82 Z" fill="#9E9E9E" stroke="#546E7A" stroke-width="2" stroke-linejoin="round"/></svg>',
+    params: [{ name: 'buka', label: 'Valve buka', types: ['Boolean'], access: 'R/W' }],
+    effects: [['badan-valve', 'color', { mode: 'onoff', trig: { param: 'buka', kind: 'on' }, onColor: '#43A047', offColor: '#E53935', offOriginal: false }], ['badan-valve', 'click', { param: 'buka', action: 'toggle' }]] },
+  { id: 'lamp', name: 'Lampu indikator', desc: 'Warna status + kedip saat alarm',
+    svg: SVGH + 'viewBox="0 0 100 100"><circle id="cincin" cx="50" cy="50" r="44" fill="#CFD8DC" stroke="#8E9BA4" stroke-width="3"/><circle id="lampu" cx="50" cy="50" r="33" fill="#9E9E9E"/><ellipse id="kilap" cx="40" cy="36" rx="14" ry="8" fill="#FFFFFF" opacity="0.45"/></svg>',
+    params: [{ name: 'status', label: 'Status', types: ['Boolean'] }, { name: 'alarm', label: 'Alarm', types: ['Boolean'] }],
+    effects: [['lampu', 'color', { mode: 'onoff', trig: { param: 'status', kind: 'on' }, onColor: '#43A047' }], ['lampu', 'blink', { trig: { param: 'alarm', kind: 'on' }, useColor: true, color: '#E53935' }]] },
+  { id: 'pipe', name: 'Pipa dengan aliran', desc: 'Aliran bergerak saat ada flow',
+    svg: SVGH + 'viewBox="0 0 200 60"><rect id="flens-kiri" x="2" y="12" width="10" height="36" rx="2" fill="#90A4AE"/><rect id="flens-kanan" x="188" y="12" width="10" height="36" rx="2" fill="#90A4AE"/><rect id="pipa" x="12" y="18" width="176" height="24" fill="#B0BEC5" stroke="#78909C" stroke-width="1.5"/><rect id="kilap-pipa" x="12" y="21" width="176" height="4" fill="#FFFFFF" opacity="0.4"/></svg>',
+    params: [{ name: 'aliran', label: 'Ada aliran', types: ['Boolean'] }],
+    effects: [['pipa', 'color', { mode: 'onoff', trig: { param: 'aliran', kind: 'on' }, onColor: '#4CAFF9' }], ['pipa', 'flow', { trig: { param: 'aliran', kind: 'on' }, color: '#FFFFFF' }]] },
+  { id: 'bar', name: 'Bar indikator', desc: 'Bar horizontal + warna ambang batas',
+    svg: SVGH + 'viewBox="0 0 200 56"><rect id="latar" x="1" y="1" width="198" height="54" rx="8" fill="#FFFFFF" stroke="#CFD8DC" stroke-width="2"/><rect id="track" x="10" y="30" width="180" height="14" rx="7" fill="#ECEFF1"/><rect id="bar" x="10" y="30" width="180" height="14" rx="7" fill="#43A047"/><text id="judul" x="12" y="21" font-family="Arial, sans-serif" font-size="12" fill="#607D8B">Tekanan</text><text id="nilai" x="188" y="21" text-anchor="end" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#263238">5.0 bar</text></svg>',
+    params: [{ name: 'nilai', label: 'Tekanan', types: ['Float', 'Integer'], simMin: 0, simMax: 10, eu: 'bar' }],
+    effects: [['bar', 'level', { param: 'nilai', dir: 'right', min: 0, max: 10 }], ['bar', 'color', { mode: 'threshold', param: 'nilai', rows: [{ op: '>=', val: 8, color: '#E53935' }, { op: '>=', val: 6, color: '#FFB300' }], elseOriginal: true }], ['nilai', 'text', { param: 'nilai', mode: 'number', decimals: 1, unit: 'static', unitText: 'bar' }]] },
+  { id: 'motor', name: 'Motor', desc: 'Warna jalan + lampu gangguan berkedip',
+    svg: SVGH + 'viewBox="0 0 120 80"><rect id="kaki" x="22" y="64" width="64" height="10" rx="2" fill="#78909C"/><rect id="poros" x="96" y="36" width="20" height="8" rx="2" fill="#90A4AE"/><rect id="badan-motor" x="14" y="16" width="84" height="50" rx="8" fill="#9E9E9E" stroke="#546E7A" stroke-width="2"/><g id="sirip" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2">' + [26, 36, 46, 56, 66, 76, 86].map(x => `<line x1="${x}" y1="23" x2="${x}" y2="59"/>`).join('') + '</g><rect id="kotak-terminal" x="40" y="4" width="30" height="14" rx="2" fill="#78909C"/><circle id="lampu-gangguan" cx="106" cy="14" r="7" fill="#BDBDBD" stroke="#FFFFFF" stroke-width="2"/></svg>',
+    params: [{ name: 'run', label: 'Motor jalan', types: ['Boolean'] }, { name: 'fault', label: 'Gangguan', types: ['Boolean'] }],
+    effects: [['badan-motor', 'color', { mode: 'onoff', trig: { param: 'run', kind: 'on' }, onColor: '#2E9D61' }], ['lampu-gangguan', 'blink', { trig: { param: 'fault', kind: 'on' }, useColor: true, color: '#E53935' }], ['badan-motor', 'click', { param: 'run', action: 'details' }]] },
+  { id: 'value', name: 'Kotak nilai', desc: 'Angka + satuan, merah saat alarm',
+    svg: SVGH + 'viewBox="0 0 160 64"><rect id="kotak" x="2" y="2" width="156" height="60" rx="10" fill="#FFFFFF" stroke="#CFD8DC" stroke-width="2"/><text id="judul" x="14" y="22" font-family="Arial, sans-serif" font-size="12" fill="#607D8B">Suhu</text><text id="nilai" x="146" y="48" text-anchor="end" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#263238">25.0 °C</text></svg>',
+    params: [{ name: 'nilai', label: 'Suhu', types: ['Float', 'Integer'], simMin: 0, simMax: 100, eu: '°C' }],
+    effects: [['nilai', 'text', { param: 'nilai', mode: 'number', decimals: 1, unit: 'param' }], ['kotak', 'blink', { trig: { param: 'nilai', kind: 'alarm' }, useColor: true, color: '#FFCDD2', soft: true }], ['kotak', 'click', { param: 'nilai', action: 'details' }]] }
+];
+const svgDataUri = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+function renderTemplates() {
+  $('#tpl-grid').innerHTML = TEMPLATES.map((t, i) => `<button class="tpl" onclick="useTemplate(${i})"><div class="th"><img alt="" src="${t.thumb || svgDataUri(t.svg)}"></div><div class="tx"><b>${h(t.name)}</b><span>${h(t.desc)}</span></div></button>`).join('');
+}
+function useTemplate(i) {
+  if (S.doc && !confirm('Ganti gambar dengan template? Parameter dan efek yang sekarang akan dihapus.')) return;
+  const t = TEMPLATES[i];
+  loadSVGText(t.svg, t.name, t.params ? t : null);
+}
+function applyTemplate(t) {
+  S.widget.alias = t.name;
+  t.params.forEach(p => { const mp = makeParam(clone(p)); S.params.push(mp); initSim(mp); });
+  t.effects.forEach(([el, type, cfg]) => S.effects.push(newEffect(type, el, clone(cfg))));
+}
+
+/* =====================================================================
+   BUILD  (state → SmartICS SVG text)
+   ===================================================================== */
+function build(mode) {
+  const doc = S.doc.cloneNode(true);
+  const root = doc.documentElement;
+  const byId = new Map();
+  root.querySelectorAll('[id]').forEach(n => { const id = n.getAttribute('id'); if (!byId.has(id)) byId.set(id, n); });
+  const ctx = {
+    doc, root, mode, byId, props: [], meta: [], st: new Map(), outer: new Map(), overlays: new Map(),
+    warn: [], note: [], used: new Set(), write: new Set(), gseq: 1
+  };
+  ctx.style = node => { if (!ctx.st.has(node)) ctx.st.set(node, { fill: null, stroke: null, other: {} }); return ctx.st.get(node); };
+  ctx.use = p => { if (p) ctx.used.add(p); };
+  ctx.miss = (e, what) => { ctx.warn.push(`${FX[e.type].name} pada "${elLabel(e.el)}": ${what || 'parameter belum dipilih'} — efek dilewati.`); return null; };
+  ctx.hasParam = n => !!n && S.params.some(p => p.name === n);
+  ctx.propName = (e, key, suffix) => { e.names = e.names || {}; if (!e.names[key]) e.names[key] = uniqueName(camel(elLabel(e.el)) + suffix); return e.names[key]; };
+  ctx.addProp = (def, meta) => { if (ctx.props.some(p => p.name === def.name)) return; ctx.props.push(def); ctx.meta.push(meta); };
+  ctx.color = (e, key, label, suffix) => {
+    const hex = toHex(getPath(e.cfg, key));
+    if (!e.cfg.expose) return jsStr(hex);
+    const name = ctx.propName(e, key, suffix);
+    ctx.addProp({ name, type: 'color', label: name, options: { defaultValue: hex + 'FF' } }, { uid: e.uid, key, kind: 'color', label: (e.labels && e.labels[key]) || `${elLabel(e.el)}: ${label}` });
+    return name;
+  };
+  ctx.num = (e, key, label, suffix) => {
+    const v = Number(getPath(e.cfg, key)) || 0;
+    if (!e.cfg.expose) return String(v);
+    const name = ctx.propName(e, key, suffix);
+    ctx.addProp({ name, type: 'float', label: name, options: { defaultValue: v, min: -999999, max: 999999 }, component: { type: 'Number', step: 0.1 } }, { uid: e.uid, key, kind: 'num', label: (e.labels && e.labels[key]) || `${elLabel(e.el)}: ${label}` });
+    return name;
+  };
+  ctx.cond = (e, key) => {
+    const t = getPath(e.cfg, key);
+    if (!t) return null;
+    if (t.kind === 'always') return 'true';
+    if (!ctx.hasParam(t.param)) return null;
+    ctx.use(t.param);
+    const P = t.param;
+    switch (t.kind) {
+      case 'on': return `(${P} && ${P}.value)`;
+      case 'off': return `!(${P} && ${P}.value)`;
+      case 'alarm': return `(${P} && (${P}.fAlarm || ${P}.fhihi || ${P}.fhi || ${P}.flo || ${P}.flolo))`;
+      case 'cmp': return `(${P} && ${P}.value ${t.op} ${ctx.num(e, key + '.val', 'Batas kondisi', 'Batas')})`;
+    }
+    return null;
+  };
+  ctx.frac = e => {
+    const c = e.cfg, P = c.param;
+    ctx.use(P);
+    let mn, mx;
+    if (c.range === 'param') { mn = `(${P}.config || {}).outMin`; mx = `(${P}.config || {}).outMax`; }
+    else { mn = ctx.num(e, 'min', 'Nilai minimum', 'Min'); mx = ctx.num(e, 'max', 'Nilai maksimum', 'Maks'); }
+    return `((${P} && Math.min(1, Math.max(0, (${P}.value - ${mn}) / (${mx} - ${mn})))) || 0)`;
+  };
+  // SmartICS drops <style>, so nothing may rely on @keyframes: every animation is a SMIL element whose values are bound
+  ctx.smil = (parent, attr, dur, values, o = {}) => {
+    const a = doc.createElementNS(NS.svg, o.type ? 'animateTransform' : 'animate');
+    a.setAttribute('attributeName', attr);
+    if (o.type) a.setAttribute('type', o.type);
+    if (o.calc) a.setAttribute('calcMode', o.calc);
+    if (typeof dur === 'number') a.setAttribute('dur', dur + 's'); else a.setAttributeNS(NS.vbind, 'v-bind:dur', dur.bind);
+    a.setAttribute('repeatCount', 'indefinite');
+    a.setAttributeNS(NS.vbind, 'v-bind:values', values);
+    parent.appendChild(a);
+    return a;
+  };
+  ctx.box = e => { const i = S.info[e.el] || {}; return i.pbb && (i.pbb.w > 0 || i.pbb.h > 0) ? i.pbb : null; };
+  ctx.wrap = (el, staticStyle) => {
+    const tgt = ctx.outer.get(el) || el;
+    const g = doc.createElementNS(NS.svg, 'g');
+    g.setAttribute('id', '__g' + (ctx.gseq++));
+    if (staticStyle) g.setAttribute('style', staticStyle);
+    tgt.parentNode.insertBefore(g, tgt);
+    g.appendChild(tgt);
+    (ctx.overlays.get(el) || []).forEach(o => g.appendChild(o));
+    ctx.outer.set(el, g);
+    return g;
+  };
+  ctx.targets = (el, prop) => {
+    const tag = el.localName;
+    if (!GROUPISH.has(tag)) return [el];
+    const out = [];
+    el.querySelectorAll('*').forEach(n => {
+      const id = n.getAttribute('id');
+      if (!id || GROUPISH.has(n.localName) || SKIP_TAGS.has(n.localName)) return;
+      const inf = S.info[id];
+      if (inf && !paintNone(inf[prop])) out.push(n);
+    });
+    return out.length ? out : [el];
+  };
+
+  for (const e of S.effects) {
+    const el = byId.get(e.el);
+    if (!el || !APPLY[e.type]) continue;
+    try { APPLY[e.type](ctx, e, el); } catch (err) { console.error(err); ctx.warn.push(`${FX[e.type].name} pada "${elLabel(e.el)}" gagal dibuat: ${err.message}`); }
+  }
+
+  // write combined v-bind:style per node
+  for (const [node, st] of ctx.st) {
+    const parts = [];
+    if (st.fill != null) parts.push(`fill: ${st.fill}`);
+    if (st.stroke != null) parts.push(`stroke: ${st.stroke}`);
+    Object.entries(st.other).forEach(([k, v]) => parts.push(`${k}: ${v}`));
+    if (!parts.length) continue;
+    if (node.hasAttribute('v-bind:style')) ctx.note.push(`"${elLabel(node.getAttribute('id') || '')}" sudah punya binding style lama — ditimpa oleh efek baru.`);
+    node.setAttributeNS(NS.vbind, 'v-bind:style', `{ ${parts.join(', ')} }`);
+  }
+  if (hasOrient()) {
+    const W0 = S.widget, vb = parseVB(root), ov = outVB();
+    const r = normRot(W0.rot), fx = W0.flipH ? -1 : 1, fy = W0.flipV ? -1 : 1;
+    const keep = new Set(['defs', 'style', 'metadata', 'server', 'title', 'desc', 'script']);
+    const og = doc.createElementNS(NS.svg, 'g');
+    og.setAttribute('id', '__orient');
+    og.setAttribute('transform', `translate(${r2(ov.w / 2)} ${r2(ov.h / 2)})${r ? ` rotate(${r})` : ''}${fx < 0 || fy < 0 ? ` scale(${fx} ${fy})` : ''} translate(${r2(-(vb.x + vb.w / 2))} ${r2(-(vb.y + vb.h / 2))})`);
+    [...root.childNodes].forEach(n => { if (n.nodeType === 1 && keep.has(n.localName)) return; if (n.nodeType === 1 || n.nodeType === 3) og.appendChild(n); });
+    root.appendChild(og);
+    root.setAttribute('viewBox', `0 0 ${ov.w} ${ov.h}`);
+    if (W0.uprightText) {
+      og.querySelectorAll('text').forEach(t => {
+        const parts = [];
+        if (fx < 0 || fy < 0) parts.push(`scale(${fx}, ${fy})`);
+        if (r) parts.push(`rotate(${-r}deg)`);
+        if (!parts.length) return;
+        const g = doc.createElementNS(NS.svg, 'g');
+        g.setAttribute('id', '__g' + (ctx.gseq++));
+        g.setAttribute('style', `transform-box: fill-box; transform-origin: center; transform: ${parts.join(' ')}`);
+        t.parentNode.insertBefore(g, t); g.appendChild(t);
+      });
+    }
+  }
+  // rotation / facing adjustable from SmartICS (Properties panel)
+  ctx.rtNames = null;
+  if (rtRotOn() || S.widget.rtFlip) {
+    const W0 = S.widget, vb = parseVB(root);
+    const keep = new Set(['defs', 'style', 'metadata', 'server', 'title', 'desc', 'script']);
+    const taken = takenNames(); ctx.props.forEach(p => taken.add(p.name));
+    const free = (a, b) => !taken.has(a) ? a : uniqueName(b);
+    const nRot = rtRotOn() ? free('rotation', 'rotasiWidget') : null;
+    if (nRot) taken.add(nRot);
+    const nFace = W0.rtFlip ? free('facing', 'hadapWidget') : null;
+    ctx.rtNames = { rot: nRot, face: nFace };
+    const rg = doc.createElementNS(NS.svg, 'g');
+    rg.setAttribute('id', '__rt');
+    rg.setAttribute('style', `transform-box: view-box; transform-origin: ${r2(vb.x + vb.w / 2)}px ${r2(vb.y + vb.h / 2)}px`);
+    const tf = [nRot ? `'rotate(' + (+${nRot} || 0) + 'deg)'` : '', nFace ? `(${nFace} === 'left' ? ' scaleX(-1)' : '')` : ''].filter(Boolean).join(' + ');
+    rg.setAttributeNS(NS.vbind, 'v-bind:style', `{ transform: ${tf} }`);
+    [...root.childNodes].forEach(n => { if (n.nodeType === 1 && keep.has(n.localName)) return; if (n.nodeType === 1 || n.nodeType === 3) rg.appendChild(n); });
+    root.appendChild(rg);
+    if (W0.uprightText) {
+      const inv = [nFace ? `(${nFace} === 'left' ? 'scaleX(-1) ' : '')` : '', nRot ? `'rotate(' + (-(+${nRot} || 0)) + 'deg)'` : ''].filter(Boolean).join(' + ');
+      rg.querySelectorAll('text').forEach(t => {
+        const g = doc.createElementNS(NS.svg, 'g');
+        g.setAttribute('id', '__g' + (ctx.gseq++));
+        g.setAttribute('style', 'transform-box: fill-box; transform-origin: center');
+        g.setAttributeNS(NS.vbind, 'v-bind:style', `{ transform: ${inv} }`);
+        t.parentNode.insertBefore(g, t); g.appendChild(t);
+      });
+    }
+    if (nRot) ctx.addProp({ name: nRot, label: nRot, type: 'number', component: { type: 'Rotation' } }, { kind: 'rot', label: 'Rotasi widget' });
+    if (nFace) ctx.addProp({ name: nFace, label: nFace, type: 'enum', options: { defaultValue: 'right', options: [{ label: 'Hadap kanan (asli)', value: 'right' }, { label: 'Hadap kiri (cermin)', value: 'left' }] } }, { kind: 'face', label: 'Arah hadap widget' });
+  }
+  S.rtNames = ctx.rtNames;
+  // root attributes / namespaces
+  const ns = (p, u) => root.setAttributeNS(NS.xmlns, 'xmlns:' + p, u);
+  ns('v-bind', NS.vbind); ns('v-on', NS.von); ns('v-if', NS.vif); ns('server', NS.server);
+  if (/\sv-for[:=]/.test(new XMLSerializer().serializeToString(root))) ns('v-for', NS.vfor);
+  root.setAttribute('width', '100%'); root.setAttribute('height', '100%');
+  if (!root.getAttribute('style')) root.setAttribute('style', 'background:transparent');
+
+  // properties & translations
+  const props = [];
+  const tr = clone(S.passTrans || {});
+  tr.enUs = tr.enUs || {};
+  const idTr = tr.id || {};
+  S.params.forEach(p => {
+    let access = p.access || 'R';
+    if (ctx.write.has(p.name) && access === 'R') { access = 'R/W'; ctx.note.push(`Parameter "${p.label}" dipakai untuk aksi tulis — akses otomatis dijadikan R/W.`); }
+    const key = p.labelKey || p.name;
+    const def = p.raw ? clone(p.raw) : { name: p.name, type: 'parameter', label: key, options: {} };
+    def.name = p.name; def.label = key; def.options = Object.assign({}, def.options, { type: p.types.filter(t => t !== 'String').length ? p.types.filter(t => t !== 'String') : ['Float'], access: access === 'RW' ? 'R/W' : access });
+    props.push(def);
+    if (!p.imported || p.labelEdited || !tr.enUs[key]) tr.enUs[key] = p.label;
+    idTr[key] = p.label;
+  });
+  S.passProps.forEach(p => props.push(p));
+  ctx.props.forEach((p, i) => { props.push(p); tr.enUs[p.name] = ctx.meta[i].label; idTr[p.name] = ctx.meta[i].label; });
+  if (Object.keys(idTr).length) tr.id = idTr;
+  const jx = o => JSON.stringify(o, null, '\t').replace(/&/g, '\\u0026').replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
+  const ind = (s, pre) => s.split('\n').map(l => pre + l).join('\n');
+  const attr = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const W = S.widget;
+  let server = `\n\t<server Alias="${attr(W.alias || 'Widget')}" Width="${+W.width || 100}" Height="${+W.height || 100}" MinWidth="${+W.minW || 10}" MinHeight="${+W.minH || 10}" TooltipOn="${W.tooltip ? 'true' : 'false'}">\n\t\t<properties>\n${ind(jx(props), '\t\t')}\n\t\t</properties>`;
+  if (Object.keys(tr.enUs).length) server += `\n\t\t<translations>\n${ind(jx(tr), '\t\t')}\n\t\t</translations>`;
+  server += '\n\t</server>';
+
+  // embed project data (lets the builder re-open the file later)
+  if (mode === 'export' && W.embed) {
+    const md = doc.createElementNS(NS.svg, 'metadata');
+    md.setAttribute('id', META_ID);
+    md.textContent = encodeMeta(projectData());
+    root.insertBefore(md, root.firstChild);
+  }
+  if (mode === 'export') root.querySelectorAll('[id^="__"]').forEach(n => n.removeAttribute('id'));
+
+  let txt = new XMLSerializer().serializeToString(root);
+  const cut = txt.indexOf('>') + 1;
+  txt = '<?xml version="1.0" encoding="UTF-8"?>\n' + txt.slice(0, cut) + server + txt.slice(cut);
+
+  // usage notes
+  S.params.forEach(p => { if (!ctx.used.has(p.name) && !p.imported && !S.effects.some(e => e.type === 'click' && e.cfg.param === p.name)) ctx.note.push(`Parameter "${p.label}" belum dipakai di efek mana pun.`); });
+  return { text: txt, ctx, props, tr };
+}
+
+function projectData() {
+  return { v: 1, fileName: S.fileName, doc: new XMLSerializer().serializeToString(S.doc), widget: S.widget, params: S.params.map(p => { const c = Object.assign({}, p); return c; }), passProps: S.passProps, passTrans: S.passTrans, effects: S.effects, created: [...S.created], autoSeq: S.autoSeq, uidSeq: S.uidSeq };
+}
+
+/* ---- per-effect builders ---- */
+const APPLY = {
+  color(ctx, e, el) {
+    const c = e.cfg;
+    let make;
+    if (c.mode === 'onoff') {
+      const cond = ctx.cond(e, 'trig'); if (!cond) return ctx.miss(e);
+      const on = ctx.color(e, 'onColor', 'Warna saat aktif', 'WarnaAktif');
+      const off = c.offOriginal ? null : ctx.color(e, 'offColor', 'Warna saat tidak aktif', 'WarnaMati');
+      make = prev => `${cond} ? ${on} : ${off || prev || 'null'}`;
+    } else if (c.mode === 'threshold') {
+      if (!ctx.hasParam(c.param)) return ctx.miss(e);
+      ctx.use(c.param);
+      const els = c.elseOriginal ? null : ctx.color(e, 'elseColor', 'Warna normal', 'WarnaNormal');
+      const rows = (c.rows || []).map((r, i) => ({ op: r.op, v: ctx.num(e, `rows.${i}.val`, `Batas ${i + 1}`, 'Batas' + (i + 1)), col: ctx.color(e, `rows.${i}.color`, `Warna batas ${i + 1}`, 'WarnaBatas' + (i + 1)) }));
+      if (!rows.length) return ctx.miss(e, 'belum ada batas nilai');
+      make = prev => rows.reduceRight((acc, r) => `(${c.param} && ${c.param}.value ${r.op} ${r.v}) ? ${r.col} : (${acc})`, els || prev || 'null');
+    } else {
+      if (!ctx.hasParam(c.param)) return ctx.miss(e);
+      ctx.use(c.param);
+      const name = ctx.propName(e, 'resolver', 'Warna');
+      ctx.addProp(resolverProp(name, c.minColor, c.maxColor), { uid: e.uid, key: 'resolver', kind: 'resolver', label: (e.labels && e.labels.resolver) || `${elLabel(e.el)}: Warna kondisi` });
+      make = () => `${name}.getColor(${c.param})`;
+    }
+    const props = c.target === 'both' ? ['fill', 'stroke'] : [c.target || 'fill'];
+    props.forEach(pp => ctx.targets(el, pp).forEach(t => { const st = ctx.style(t); st[pp] = make(st[pp]); }));
+  },
+  blink(ctx, e, el) {
+    const c = e.cfg;
+    const cond = ctx.cond(e, 'trig'); if (!cond) return ctx.miss(e);
+    const dur = SPEED[c.speed] || 0.9;
+    ctx.smil(ctx.wrap(el), 'opacity', dur, c.soft ? `${cond} ? '1;0.25;1' : '1;1;1'` : `${cond} ? '1;0.12' : '1;1'`, { calc: c.soft ? 'linear' : 'discrete' });
+    if (c.useColor) {
+      const col = ctx.color(e, 'color', 'Warna saat alarm', 'WarnaAlarm');
+      ctx.targets(el, 'fill').forEach(t => { const st = ctx.style(t); st.fill = `${cond} ? ${col} : ${st.fill || 'null'}`; });
+    }
+  },
+  spin(ctx, e, el) {
+    const c = e.cfg;
+    const run = ctx.cond(e, 'trig'); if (!run) return ctx.miss(e);
+    const pb = ctx.box(e); if (!pb) return ctx.miss(e, 'ukuran bentuk tidak terbaca');
+    const cx = r2(pb.x + pb.w * (+c.ox || 0) / 100), cy = r2(pb.y + pb.h * (+c.oy || 0) / 100);
+    let dur = Math.max(0.1, Number(c.dur) || 1), on = run;
+    if (c.speedParam && ctx.hasParam(c.speedParam)) {
+      ctx.use(c.speedParam);
+      const sp = c.speedParam, mx = ctx.num(e, 'speedMax', 'Kecepatan maksimum', 'KecepatanMaks');
+      on = `(${run} && ${sp} && ${sp}.value > 0)`;
+      // ten speed steps: a value that moves a little must not restart the turn all the time
+      dur = { bind: `(${dur} / Math.min(1, Math.max(0.1, Math.round(((${sp} && ${sp}.value) || 0) / ${mx} * 10) / 10))).toFixed(2) + 's'` };
+    }
+    ctx.smil(ctx.wrap(el), 'transform', dur, `${on} ? '0 ${cx} ${cy};${c.dir === 'ccw' ? -360 : 360} ${cx} ${cy}' : '0 ${cx} ${cy};0 ${cx} ${cy}'`, { type: 'rotate' });
+  },
+  level(ctx, e, el) {
+    const c = e.cfg;
+    if (!ctx.hasParam(c.param)) return ctx.miss(e);
+    let tgt = el;
+    if (c.liquid && !GROUPISH.has(el.localName)) {
+      tgt = el.cloneNode(true);
+      tgt.setAttribute('id', '__g' + (ctx.gseq++));
+      tgt.setAttribute('fill', toHex(c.liquidColor));
+      tgt.setAttribute('stroke', 'none');
+      tgt.setAttribute('style', `fill:${toHex(c.liquidColor)};stroke:none;fill-opacity:0.9`);
+      const after = ctx.outer.get(el) || el;
+      after.parentNode.insertBefore(tgt, after.nextSibling);
+      if (!ctx.overlays.has(el)) ctx.overlays.set(el, []);
+      ctx.overlays.get(el).push(tgt);
+    }
+    const f = ctx.frac(e);
+    const num = a => { const v = tgt.getAttribute(a); return v == null ? 0 : parseFloat(v); };
+    const isRect = tgt.localName === 'rect' && !/%/.test((tgt.getAttribute('width') || '') + (tgt.getAttribute('height') || '') + (tgt.getAttribute('x') || '') + (tgt.getAttribute('y') || ''));
+    if (isRect) {
+      const x = num('x'), y = num('y'), w = num('width'), hh = num('height');
+      const sv = (a, ex) => { tgt.removeAttribute(a); tgt.setAttributeNS(NS.vbind, 'v-bind:' + a, ex); };
+      if (c.dir === 'up') { sv('y', `${y} + ${hh} * (1 - ${f})`); sv('height', `${hh} * ${f}`); }
+      else if (c.dir === 'down') sv('height', `${hh} * ${f}`);
+      else if (c.dir === 'right') sv('width', `${w} * ${f}`);
+      else { sv('x', `${x} + ${w} * (1 - ${f})`); sv('width', `${w} * ${f}`); }
+    } else {
+      const k = `((1 - ${f}) * 100)`;
+      const ins = { up: `'inset(' + ${k} + '% 0 0 0)'`, down: `'inset(0 0 ' + ${k} + '% 0)'`, right: `'inset(0 ' + ${k} + '% 0 0)'`, left: `'inset(0 0 0 ' + ${k} + '%)'` }[c.dir] || '';
+      ctx.style(tgt).other.clipPath = ins;
+    }
+  },
+  flow(ctx, e, el) {
+    const c = e.cfg;
+    const cond = ctx.cond(e, 'trig'); if (!cond) return ctx.miss(e);
+    const dur = FLOWSPEED[c.speed] || 1.1;
+    const inf = S.info[e.el] || {};
+    const run = (t, sum) => ctx.smil(t, 'stroke-dashoffset', dur, `${cond} ? '0;${c.dir === 'rev' ? sum : -sum}' : '0;0'`);
+    if (c.mode === 'stroke') {
+      const sw = Math.max(0.5, inf.sw || 2);
+      const dash = r1(Math.max(sw * 2.5, 2)), gap = r1(dash * 0.7), sum = r1(dash + gap);
+      ctx.targets(el, 'stroke').forEach(t => {
+        const st = ctx.style(t);
+        st.other.strokeDasharray = `${cond} ? '${dash} ${gap}' : 'none'`;
+        run(t, sum);
+      });
+    } else {
+      const pb = inf.rbb; if (!pb || !(pb.w > 0) || !(pb.h > 0)) return ctx.miss(e, 'ukuran bentuk tidak terbaca');
+      const o = c.orient === 'auto' ? (pb.w >= pb.h ? 'h' : 'v') : c.orient;
+      const thick = o === 'h' ? pb.h : pb.w;
+      const lw = r2(Math.max(0.5, thick * 0.28));
+      const dash = r1(Math.max(lw * 2.2, thick * 0.7)), gap = r1(dash * 0.85), sum = r1(dash + gap);
+      const ln = ctx.doc.createElementNS(NS.svg, 'line');
+      ln.setAttribute('id', '__g' + (ctx.gseq++));
+      if (o === 'h') { ln.setAttribute('x1', r2(pb.x + lw)); ln.setAttribute('x2', r2(pb.x + pb.w - lw)); ln.setAttribute('y1', r2(pb.y + pb.h / 2)); ln.setAttribute('y2', r2(pb.y + pb.h / 2)); }
+      else { ln.setAttribute('y1', r2(pb.y + lw)); ln.setAttribute('y2', r2(pb.y + pb.h - lw)); ln.setAttribute('x1', r2(pb.x + pb.w / 2)); ln.setAttribute('x2', r2(pb.x + pb.w / 2)); }
+      ln.setAttribute('stroke', toHex(c.color)); ln.setAttribute('stroke-width', lw); ln.setAttribute('stroke-linecap', 'round');
+      ln.setAttribute('stroke-dasharray', `${dash} ${gap}`); ln.setAttribute('fill', 'none'); ln.setAttribute('pointer-events', 'none');
+      ctx.root.appendChild(ln);
+      const st = ctx.style(ln);
+      st.other.opacity = `${cond} ? 0.9 : 0`;
+      if (c.expose) st.stroke = ctx.color(e, 'color', 'Warna aliran', 'WarnaAliran');
+      run(ln, sum);
+    }
+  },
+  move(ctx, e, el) {
+    const c = e.cfg;
+    if (!ctx.hasParam(c.param)) return ctx.miss(e);
+    const f = ctx.frac(e);
+    const g = ctx.wrap(el, c.smooth ? 'transition: transform 0.6s ease-out;' : '');
+    ctx.style(g).other.transform = `'translate(' + (${f} * ${+c.dx || 0}) + 'px, ' + (${f} * ${+c.dy || 0}) + 'px)'`;
+  },
+  visible(ctx, e, el) {
+    const cond = ctx.cond(e, 'trig'); if (!cond) return ctx.miss(e);
+    const show = e.cfg.show !== 'hide';
+    ctx.style(el).other.visibility = show ? `${cond} ? 'visible' : 'hidden'` : `${cond} ? 'hidden' : 'visible'`;
+  },
+  pulse(ctx, e, el) {
+    const c = e.cfg;
+    const cond = ctx.cond(e, 'trig'); if (!cond) return ctx.miss(e);
+    const pb = ctx.box(e); if (!pb) return ctx.miss(e, 'ukuran bentuk tidak terbaca');
+    const sc = Number(c.scale) || 1.12, cx = r2(pb.x + pb.w / 2), cy = r2(pb.y + pb.h / 2);
+    // scale around the middle: move to 0,0 (inner), scale, move back (outer)
+    ctx.wrap(el).setAttribute('transform', `translate(${-cx} ${-cy})`);
+    ctx.smil(ctx.wrap(el), 'transform', SPEED[c.speed] || 0.9, `${cond} ? '1;${sc};1' : '1;1;1'`, { type: 'scale' });
+    ctx.wrap(el).setAttribute('transform', `translate(${cx} ${cy})`);
+  },
+  text(ctx, e, el) {
+    const c = e.cfg;
+    if (el.localName !== 'text') return ctx.miss(e, 'hanya untuk elemen teks');
+    if (!ctx.hasParam(c.param)) return ctx.miss(e);
+    ctx.use(c.param);
+    const P = c.param;
+    let ex;
+    if (c.mode === 'format') ex = `format(${P})`;
+    else if (c.mode === 'bool') ex = `(${P}.value ? ${jsStr(c.trueText)} : ${jsStr(c.falseText)})`;
+    else if (c.mode === 'alias') ex = `(${P}.config || {}).alias`;
+    else if (c.mode === 'raw') ex = `${P}.value`;
+    else {
+      ex = `Number(${P}.value).toFixed(${Math.max(0, Math.min(6, parseInt(c.decimals) || 0))})`;
+      if (c.unit === 'static' && c.unitText) ex += ` + ${jsStr(' ' + c.unitText)}`;
+      if (c.unit === 'param') ex += ` + ' ' + ((${P}.config || {}).eu || '')`;
+    }
+    if (c.prefix) ex = `${jsStr(c.prefix + ' ')} + ${ex}`;
+    ex = `${P} ? ${ex} : '--'`;
+    while (el.firstChild) el.removeChild(el.firstChild);
+    el.appendChild(ctx.doc.createTextNode(`{{ ${ex} }}`));
+  },
+  click(ctx, e, el) {
+    const c = e.cfg;
+    if (!ctx.hasParam(c.param)) return ctx.miss(e);
+    ctx.use(c.param);
+    const P = c.param;
+    const code = { details: `openDetails(${P})`, toggle: `setValue(${P}, ${P} && Number(${P}.value) > 0 ? 0 : 1)`, set: `setValue(${P}, ${Number(c.value) || 0})`, input: `input(${P})` }[c.action] || `openDetails(${P})`;
+    if (c.action !== 'details') ctx.write.add(P);
+    el.setAttribute('cursor', 'pointer');
+    el.setAttributeNS(NS.von, 'v-on:click', code);
+  }
+};
+
+function resolverProp(name, minC, maxC) {
+  return {
+    name, type: 'object', label: name,
+    component: { type: 'Disabler', property: 'inherit', value: true },
+    options: { valueResolver: 'colorConditionResolver' },
+    properties: [
+      { name: 'inherit', type: 'boolean', options: { defaultValue: true } },
+      { name: 'values', type: 'object[]', component: { type: 'ColorCondition' },
+        properties: [{ name: 'valueType', type: 'valueType' }, { name: 'condition', type: 'condition' }, { name: 'value', type: 'string' }, { name: 'color', type: 'color' }],
+        options: { minLength: 1, maxLength: 19, defaultLength: 2, defaultValue: [{ valueType: 'min', color: hex8(minC) }, { valueType: 'max', color: hex8(maxC) }] } }
+    ]
+  };
+}
+
+/* =====================================================================
+   RUNTIME  (mini Vue-like renderer used for live preview)
+   ===================================================================== */
+function simParam(name) {
+  const p = S.params.find(x => x.name === name);
+  const s = S.sim[name] || { value: 0 };
+  const t = p ? p.types[0] : (typeof s.value === 'boolean' ? 'Boolean' : 'Float');
+  const isB = t === 'Boolean', isS = t === 'String';
+  const v = isB ? truthy(s.value) : isS ? String(s.value ?? '') : (Number(s.value) || 0);
+  const mn = p ? +p.simMin || 0 : 0, mx = p ? (+p.simMax || 100) : 100, sp = mx - mn;
+  const L = { lolo: mn + sp * 0.05, lo: mn + sp * 0.1, hi: mn + sp * 0.9, hihi: mn + sp * 0.95 };
+  let fhihi = false, fhi = false, flo = false, flolo = false;
+  if (!isB && !isS) { fhihi = v >= L.hihi; fhi = v >= L.hi && !fhihi; flolo = v <= L.lolo; flo = v <= L.lo && !flolo; }
+  const manual = !!s.alarm;
+  if (manual && !isB && !isS) fhihi = true;
+  const fAlarm = manual || fhihi || flolo || fhi || flo;
+  return {
+    __name: name, value: v, timestamp: new Date().toISOString(), quality: true,
+    config: { enable: true, alias: p ? p.label : name, type: isB ? 'B' : 'F', info: p ? p.label : name, isCmd: false, eu: p ? (p.eu || '') : '', inMin: mn, inMax: mx, outMin: mn, outMax: mx, hihi: L.hihi, hi: L.hi, lo: L.lo, lolo: L.lolo, ehihi: true, ehi: true, elo: true, elolo: true, messagehihi: 'HiHi', messagehi: 'Hi', messagelo: 'Lo', messagelolo: 'LoLo', inverse: false, dType: 'A', alarmValue: 1, messageTrue: 'ON', messageFalse: 'OFF', precision: 2 },
+    fhihi, fhi, flo, flolo, fAlarm, fWarning: fhi || flo, maxAlarm: (manual || fhihi || flolo) ? 2 : (fhi || flo) ? 1 : 0, fAck: false
+  };
+}
+function fmtParam(p) {
+  if (!p) return '';
+  if (p.config && p.config.type === 'B') return truthy(p.value) ? p.config.messageTrue : p.config.messageFalse;
+  if (typeof p.value === 'number') return p.value.toFixed(p.config ? p.config.precision : 2) + (p.config && p.config.eu ? ' ' + p.config.eu : '');
+  return String(p.value ?? '');
+}
+function propDefault(d) {
+  if (!d) return undefined;
+  if (d.type === 'parameter') return simParam(d.name);
+  if (d.type === 'parameter[]') return Array.from({ length: (d.options && d.options.defaultLength) || 0 }, () => simParam(d.name));
+  const o = d.options || {};
+  if (d.type === 'object' && o.valueResolver === 'colorConditionResolver') {
+    const vals = ((d.properties || []).find(x => x.name === 'values') || {}).options || {};
+    const list = vals.defaultValue || [];
+    const pick = vt => (list.find(x => x.valueType === vt) || {}).color;
+    return {
+      inherit: true, values: list,
+      getColor(p) {
+        if (!p) return pick('min') || null;
+        const eq = list.find(x => x.valueType === 'equal' && String(x.value) === String(p.value));
+        if (eq) return eq.color;
+        let on;
+        if (typeof p.value === 'boolean') on = p.value;
+        else { const c = p.config || {}; const mn = c.outMin ?? 0, mx = c.outMax ?? 100; on = (Number(p.value) - mn) / ((mx - mn) || 1) >= 0.5; }
+        return (on ? pick('max') : pick('min')) || null;
+      }
+    };
+  }
+  if (d.type === 'object' && o.valueResolver === 'textConditionResolver') {
+    const list = (((d.properties || []).find(x => x.name === 'values') || {}).options || {}).defaultValue || [];
+    const pick = vt => { const x = list.find(v => v.valueType === vt); return x ? x.text ?? x.label ?? x.value ?? '' : ''; };
+    return { inherit: true, values: list, getText: p => !p ? pick('min') : (truthy(p.value) ? pick('max') : pick('min')) || fmtParam(p) };
+  }
+  if (d.type === 'object') { const r = {}; (d.properties || []).forEach(c => r[c.name] = propDefault(c)); if (o.defaultValue && typeof o.defaultValue === 'object') Object.assign(r, o.defaultValue); return r; }
+  if (/\[\]$/.test(d.type || '')) return o.defaultValue || [];
+  if ('defaultValue' in o) return o.defaultValue;
+  if (d.type === 'boolean') return false;
+  if (['number', 'integer', 'float'].includes(d.type)) return 0;
+  if (d.type === 'string' || d.type === 'enum') return '';
+  return undefined;
+}
+function notifyAll() { S.runtimes.forEach(rt => rt.update()); syncSimControls(); }
+
+/* The preview runs the widget with the same engine as SmartICS: Vue 3 compiles the SVG as a template. */
+function mountRuntime(host, text, opts = {}) {
+  host.innerHTML = '';
+  const fail = m => { host.innerHTML = `<div class="rt-err">${h(m)}</div>`; return null; };
+  const xml = new DOMParser().parseFromString(text, 'image/svg+xml');
+  if (xml.getElementsByTagName('parsererror').length) return fail('Gambar tidak bisa ditampilkan (XML tidak valid). Lihat tab Cek.');
+  let defs = [];
+  const root = xml.documentElement;
+  const srv = [...root.children].find(c => c.localName === 'server');
+  if (srv) { const pr = [...srv.children].find(c => c.localName === 'properties'); if (pr) { try { defs = lenientJSON(pr.textContent || '[]'); } catch (e) { } } }
+  if (!Array.isArray(defs)) defs = [];
+  [...root.querySelectorAll('*')].forEach(n => {
+    if (['server', 'metadata', 'script', 'style'].includes(n.localName)) { n.remove(); return; }
+    if (opts.editor) [...n.attributes].forEach(a => { if (a.name.startsWith('v-on:')) n.removeAttribute(a.name); });
+  });
+  root.setAttribute('width', '100%'); root.setAttribute('height', '100%');
+  root.setAttribute('style', 'display:block;overflow:visible;' + (root.getAttribute('style') || ''));
+  let err = '', render;
+  const src = new XMLSerializer().serializeToString(root);
+  try { render = Vue.compile(src, { isCustomElement: () => true, onError: e => { err = err || e.message; }, onWarn: () => { } }); } catch (e) { err = err || e.message; }
+  if (err || !render) return fail('Template Vue tidak valid: ' + err);
+  const state = Vue.shallowReactive({});
+  const helpers = {
+    format: fmtParam,
+    openDetails: p => toast('Membuka detail parameter: ' + (p && p.config ? p.config.alias : '?')),
+    toggle: p => { const n = p && p.__name; if (n && S.sim[n]) { S.sim[n].value = isBoolParam(n) ? !truthy(S.sim[n].value) : (truthy(S.sim[n].value) ? 0 : 1); toast(`toggle(${pLabel(n)}) → ${S.sim[n].value ? 'ON' : 'OFF'}`); notifyAll(); } },
+    setValue: (p, v = 0) => { const n = p && p.__name; if (n && S.sim[n]) { S.sim[n].value = isBoolParam(n) ? truthy(v) : Number(v); toast(`setValue(${pLabel(n)}, ${v})`); notifyAll(); } },
+    input: p => { const n = p && p.__name; if (!n || !S.sim[n]) return; const v = prompt('Masukkan nilai untuk "' + pLabel(n) + '"', S.sim[n].value); if (v != null) { S.sim[n].value = isBoolParam(n) ? truthy(v) : (isNaN(+v) ? v : +v); notifyAll(); } }
+  };
+  const live = first => {
+    const o = first ? Object.assign({}, helpers) : {};
+    defs.forEach(d => { if (d && d.name && (first || d.type === 'parameter')) o[d.name] = propDefault(d); });
+    if (!opts.editor && S.rtNames) { if (S.rtNames.rot) o[S.rtNames.rot] = S.pvRot || 0; if (S.rtNames.face) o[S.rtNames.face] = S.pvFace || 'right'; }
+    Object.assign(state, o);
+  };
+  live(true);
+  const app = Vue.createApp({ setup: () => state, render });
+  app.config.warnHandler = () => { };
+  app.config.errorHandler = e => { if (!rt.error) { rt.error = e.message; console.warn('widget:', e.message); } };
+  app.config.globalProperties.node = { settings: { properties: Object.fromEntries(defs.filter(d => d && d.name && !/^parameter/.test(d.type || '')).map(d => [d.name, propDefault(d)])) } };
+  app.config.globalProperties.$_theme = new Proxy({}, { get: () => '#37474F' });
+  const rt = {
+    svg: null, editor: !!opts.editor, error: '',
+    update() { live(false); Vue.nextTick(spin); },
+    destroy() { try { app.unmount(); } catch (e) { } host.innerHTML = ''; S.runtimes.delete(rt); }
+  };
+  const spin = () => { // SmartICS turns elements with this class itself
+    if (!rt.svg) return;
+    rt.svg.querySelectorAll('.rotated-widget').forEach(el => {
+      const rot = state.rotation, on = rot && truthy(rot.value);
+      el.style.animation = on ? `sw-emu-spin ${Math.min(10, Math.max(0.2, 3 / (Number(state.ratio) || 1)))}s linear infinite` : '';
+    });
+  };
+  app.mount(host);
+  rt.svg = host.querySelector('svg');
+  if (!rt.svg) return fail('Widget gagal digambar: ' + (rt.error || 'tidak ada <svg>'));
+  spin();
+  S.runtimes.add(rt);
+  return rt;
+}
+
+/* =====================================================================
+   NAVIGATION
+   ===================================================================== */
+const STEPS = [
+  { n: 1, t: 'Gambar', hint: 'Pilih template atau unggah gambar SVG Anda.' },
+  { n: 2, t: 'Data', hint: 'Buat parameter (slot data) yang nanti dihubungkan ke tag SmartICS.' },
+  { n: 3, t: 'Animasi & aksi', hint: 'Klik bagian gambar, lalu pilih efek dan parameternya. Geser "Uji nilai" untuk mencoba.' },
+  { n: 4, t: 'Preview & unduh', hint: 'Cek tampilan dengan simulasi, beri nama widget, lalu unduh.' }
+];
+function renderStepper() {
+  $('#stepper').innerHTML = STEPS.map((s, i) => `${i ? '<span class="st-sep"></span>' : ''}<button class="st ${S.step === s.n ? 'active' : S.step > s.n ? 'done' : ''}" ${!S.doc && s.n > 1 ? 'disabled' : ''} onclick="go(${s.n})"><span class="n">${S.step > s.n ? '✓' : s.n}</span>${s.t}</button>`).join('');
+  $('#hinttxt').innerHTML = icon('help', 16) + '<span>' + STEPS[S.step - 1].hint + '</span>';
+  $('#bk').style.visibility = S.step > 1 ? 'visible' : 'hidden';
+  $('#nx').style.display = S.step < 4 ? '' : 'none';
+  $('#nx').disabled = !S.doc;
+  $('#wpill').textContent = S.doc ? (S.widget.alias || 'Widget') : 'Belum ada widget';
+}
+function go(n) {
+  n = Math.max(1, Math.min(4, n));
+  if (n > 1 && !S.doc) { toast('Pilih gambar terlebih dahulu', 'err'); return; }
+  const prev = S.step;
+  S.step = n;
+  $$('.step').forEach((s, i) => s.classList.toggle('on', i + 1 === n));
+  // only the visible step keeps a live runtime (avoids duplicate SVG ids)
+  [...S.runtimes].forEach(rt => rt.destroy());
+  if (n === 1) renderStep1();
+  if (n === 2) renderParams();
+  if (n === 3) { renderOrientTb(); renderLayers(); renderInspector(); renderSimBar(); requestAnimationFrame(() => { renderEditor(); }); }
+  if (n === 4) { renderStep4(); }
+  renderStepper();
+  if (prev !== n) $$('.step.on .scroll').forEach(s => s.scrollTop = 0);
+}
+function nextStep() {
+  if (S.step === 2 && !S.params.length) { if (!confirm('Belum ada parameter. Lanjut saja? (Anda juga bisa membuat parameter langsung di langkah 3)')) return; }
+  go(S.step + 1);
+}
+function renderAll() { renderStepper(); renderStep1(); }
+
+/* =====================================================================
+   STEP 1
+   ===================================================================== */
+function renderStep1() {
+  const c = $('#loaded-card');
+  if (!S.doc) { c.innerHTML = ''; return; }
+  const raw = new XMLSerializer().serializeToString(S.doc);
+  c.innerHTML = `<div class="card loaded"><div class="th"><img alt="" src="${svgDataUri(raw)}"></div><div class="meta"><div class="muted" style="font-size:12px">Gambar aktif</div><b>${h(S.widget.alias)}</b><div class="muted" style="font-size:12.5px">${S.layers.length} bagian · ${S.params.length} parameter · ${S.effects.length} efek</div></div><button class="btn primary" onclick="go(2)">Lanjut →</button></div>`;
+}
+
+/* =====================================================================
+   STEP 2  — parameters
+   ===================================================================== */
+function renderParams() {
+  $('#quick').innerHTML = QUICK.map((q, i) => { const T = PTYPES[q.types[0]]; return `<button class="qt" onclick="quickAdd(${i})"><span class="qi" style="background:${T.bg};color:${T.fg}">${icon(T.icon, 18)}</span><div><b>＋ ${q.title}</b><span>${q.ex}</span></div></button>`; }).join('');
+  $('#pcount').textContent = S.params.length;
+  const list = $('#plist');
+  if (!S.params.length) {
+    list.innerHTML = `<div class="card empty-state" style="grid-column:1/-1"><div class="ei">${icon('db', 22)}</div><b>Belum ada parameter</b><div style="font-size:13px;margin-top:4px">Klik salah satu tombol di atas. Anda juga bisa membuatnya langsung saat memilih efek di langkah 3.</div></div>`;
+    return;
+  }
+  list.innerHTML = S.params.map((p, i) => {
+    const T = PTYPES[p.types[0]] || PTYPES.Float;
+    const used = S.effects.filter(e => effectParams(e).includes(p.name)).length;
+    const numeric = p.types.some(t => t === 'Float' || t === 'Integer');
+    return `<div class="card pcard">
+      <div class="ph"><span class="pi" style="background:${T.bg};color:${T.fg}">${icon(T.icon, 16)}</span><b>${h(p.label)}</b>${p.imported ? '<span class="tag" title="Dari widget yang diimpor">asli</span>' : ''}<button class="iconbtn" title="Hapus" onclick="delParam(${i})">${icon('trash', 16)}</button></div>
+      <div class="f"><span class="fl">Nama tampilan</span><input class="in" value="${h(p.label)}" onchange="setParam(${i},'label',this.value)"></div>
+      <div class="f"><span class="fl">Jenis data yang diterima</span><div class="typechips">${Object.keys(PTYPES).map(t => `<label class="${p.types.includes(t) ? 'on' : ''}"><input type="checkbox" ${p.types.includes(t) ? 'checked' : ''} onchange="toggleType(${i},'${t}',this.checked)">${PTYPES[t].name}</label>`).join('')}</div></div>
+      <div class="f"><span class="fl">Akses</span><div class="seg"><button class="${p.access === 'R' ? 'on' : ''}" onclick="setParam(${i},'access','R')">Baca saja</button><button class="${p.access === 'R/W' ? 'on' : ''}" onclick="setParam(${i},'access','R/W')">Baca &amp; tulis</button><button class="${p.access === 'W' ? 'on' : ''}" onclick="setParam(${i},'access','W')">Tulis saja</button></div></div>
+      <div class="usedby">${used ? `Dipakai oleh ${used} efek` : 'Belum dipakai efek — hubungkan di langkah 3'}</div>
+      <details class="adv"><summary>Pengaturan lanjutan</summary>
+        <div class="f"><span class="fl">Nama variabel (dipakai di kode SVG)</span><input class="in mono" value="${h(p.name)}" ${p.imported ? 'disabled title="Parameter dari widget asli — nama tidak bisa diubah"' : ''} onchange="renameParam(${i},this.value)"></div>
+        ${numeric ? `<div class="f"><span class="fl">Rentang untuk simulasi preview</span><div class="row"><input class="in grow" type="number" value="${p.simMin}" onchange="setParam(${i},'simMin',+this.value)"><span class="muted">s/d</span><input class="in grow" type="number" value="${p.simMax}" onchange="setParam(${i},'simMax',+this.value)"><input class="in" style="width:80px" placeholder="satuan" value="${h(p.eu)}" onchange="setParam(${i},'eu',this.value)"></div><small>Hanya untuk preview. Di SmartICS rentang, satuan &amp; batas alarm mengikuti konfigurasi tag.</small></div>` : ''}
+      </details>
+    </div>`;
+  }).join('');
+}
+function effectParams(e) { const c = e.cfg; return [c.param, c.trig && c.trig.kind !== 'always' ? c.trig.param : '', c.speedParam].filter(Boolean); }
+function quickAdd(i) {
+  const q = QUICK[i];
+  const p = makeParam({ label: q.label + ' ' + (S.params.filter(x => x.types[0] === q.types[0]).length + 1), types: q.types.slice(), access: 'R' });
+  p.label = p.label.replace(/ 1$/, '');
+  if (!S.params.some(x => x.label === p.label)) p.name = uniqueName(camel(p.label));
+  S.params.push(p); initSim(p);
+  renderParams(); renderStepper();
+  const inputs = $$('#plist .pcard'); const last = inputs[inputs.length - 1];
+  if (last) { const inp = last.querySelector('input.in'); inp.focus(); inp.select(); last.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+}
+function setParam(i, k, v) {
+  const p = S.params[i];
+  p[k] = v;
+  if (k === 'label') { p.labelEdited = true; if (!p.imported && !p.nameEdited && !S.effects.some(e => effectParams(e).includes(p.name))) { const old = p.name; p.name = ''; p.name = uniqueName(camel(v)); moveSim(old, p.name); } }
+  if (k === 'simMin' || k === 'simMax') { const s = S.sim[p.name]; if (s && typeof s.value === 'number') s.value = Math.min(p.simMax, Math.max(p.simMin, s.value)); }
+  renderParams();
+}
+function moveSim(a, b) { if (a !== b && S.sim[a]) { S.sim[b] = S.sim[a]; delete S.sim[a]; } }
+function toggleType(i, t, on) {
+  const p = S.params[i];
+  let ts = p.types.filter(x => x !== t);
+  if (on) ts = [t, ...ts];
+  if (!ts.length) { toast('Minimal satu jenis data', 'err'); renderParams(); return; }
+  const order = ['Boolean', 'Float', 'Integer'];
+  const first = on ? t : ts[0];
+  p.types = [first, ...order.filter(x => x !== first && ts.includes(x))];
+  delete S.sim[p.name]; initSim(p);
+  renderParams();
+}
+function renameParam(i, v) {
+  const p = S.params[i];
+  v = String(v).trim();
+  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(v)) { toast('Nama variabel hanya huruf, angka, garis bawah; tidak boleh diawali angka', 'err'); renderParams(); return; }
+  if (v === p.name) return;
+  if (takenNames().has(v)) { toast('Nama sudah dipakai', 'err'); renderParams(); return; }
+  const old = p.name;
+  p.name = v; p.nameEdited = true; moveSim(old, v);
+  S.effects.forEach(e => { const c = e.cfg; if (c.param === old) c.param = v; if (c.trig && c.trig.param === old) c.trig.param = v; if (c.speedParam === old) c.speedParam = v; });
+  renderParams();
+}
+function delParam(i) {
+  const p = S.params[i];
+  const used = S.effects.filter(e => effectParams(e).includes(p.name)).length;
+  if (!confirm(used ? `Parameter "${p.label}" dipakai ${used} efek. Tetap hapus? (efek tersebut perlu dipilihkan parameter lain)` : `Hapus parameter "${p.label}"?`)) return;
+  S.params.splice(i, 1); delete S.sim[p.name];
+  S.effects.forEach(e => { const c = e.cfg; if (c.param === p.name) c.param = ''; if (c.trig && c.trig.param === p.name) c.trig.param = ''; if (c.speedParam === p.name) c.speedParam = ''; });
+  renderParams(); renderStepper();
+}
+
+/* new-parameter modal (used from effect forms) */
+let _np = null;
+function openNewParam(types, suggest, cb) {
+  _np = { types: (types && types.length ? types : ['Float']).slice(), cb };
+  $('#np-label').value = suggest || '';
+  renderNpPresets();
+  openModal('m-param');
+  setTimeout(() => $('#np-label').focus(), 50);
+}
+function renderNpPresets() {
+  $('#np-presets').innerHTML = QUICK.map((q, i) => { const T = PTYPES[q.types[0]]; return `<button class="${_np.types[0] === q.types[0] ? 'on' : ''}" onclick="_np.types=QUICK[${i}].types.slice();renderNpPresets()"><span class="qi" style="width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:${T.bg};color:${T.fg}">${icon(T.icon, 15)}</span>${q.title}</button>`; }).join('');
+}
+function confirmNewParam() {
+  const label = $('#np-label').value.trim() || ({ Boolean: 'Status', Float: 'Nilai', Integer: 'Angka', String: 'Teks' })[_np.types[0]];
+  const p = makeParam({ label, types: _np.types.slice(), access: 'R' });
+  S.params.push(p); initSim(p);
+  closeModal('m-param');
+  toast(`Parameter "${label}" dibuat`, 'ok');
+  if (_np.cb) _np.cb(p.name);
+  renderSimBar();
+}
+$('#np-label').addEventListener('keydown', e => { if (e.key === 'Enter') confirmNewParam(); });
+
+/* =====================================================================
+   STEP 3 — layers, canvas, inspector
+   ===================================================================== */
+function renderLayers() {
+  if (!S.doc) return;
+  const q = ($('#lsearch').value || '').toLowerCase().trim();
+  $('#lcount').textContent = S.layers.length;
+  const cnt = {}, bad = {};
+  S.effects.forEach(e => { cnt[e.el] = (cnt[e.el] || 0) + 1; if (!effectOk(e)) bad[e.el] = 1; });
+  const hidden = id => { let L = S.layerMap.get(id); while (L && L.parent) { if (S.collapsed.has(L.parent)) return true; L = S.layerMap.get(L.parent); } return false; };
+  const rows = S.layers.filter(L => q ? (elLabel(L.id) + ' ' + L.id).toLowerCase().includes(q) : !hidden(L.id)).map(L => {
+    const inf = S.info[L.id] || {};
+    const col = !paintNone(inf.fill) ? inf.fill : (!paintNone(inf.stroke) ? inf.stroke : 'transparent');
+    const isG = GROUPISH.has(L.tag) && L.kids.length;
+    const tw = isG ? `<span class="tw" onclick="event.stopPropagation();toggleCollapse('${L.id}')">${icon(S.collapsed.has(L.id) ? 'chevR' : 'chevD', 13)}</span>` : '<span class="tw"></span>';
+    return `<div class="ly ${S.selected === L.id ? 'sel' : ''}" style="padding-left:${6 + (q ? 0 : L.depth * 14)}px" onclick="select('${L.id}')" onmouseenter="hoverLayer('${L.id}')" onmouseleave="hoverLayer(null)">${tw}<span class="swc" style="background:${isG ? 'repeating-linear-gradient(45deg,#CBD3DC 0 2px,#fff 2px 4px)' : col}"></span><span class="nm" title="${h(L.id)}">${h(elLabel(L.id, true))}${isG ? ` <span class="faint">(${L.kids.length})</span>` : ''}</span>${cnt[L.id] ? `<span class="cnt ${bad[L.id] ? 'w' : ''}" title="${cnt[L.id]} efek">${cnt[L.id]}</span>` : ''}</div>`;
+  });
+  $('#layers').innerHTML = rows.join('') || '<div class="muted" style="padding:12px;font-size:13px">Tidak ditemukan</div>';
+}
+function toggleCollapse(id) { S.collapsed.has(id) ? S.collapsed.delete(id) : S.collapsed.add(id); renderLayers(); }
+function select(id) {
+  S.selected = id;
+  if (id) { let L = S.layerMap.get(id); while (L && L.parent) { S.collapsed.delete(L.parent); L = S.layerMap.get(L.parent); } }
+  const mine = S.effects.filter(e => e.el === id);
+  if (!mine.some(e => e.uid === S.openEff)) S.openEff = mine.length === 1 ? mine[0].uid : null;
+  renderLayers(); renderInspector(); drawBoxes();
+  const row = $('#layers .ly.sel'); if (row) row.scrollIntoView({ block: 'nearest' });
+}
+
+let _editorTimer = null;
+function scheduleEditor() { clearTimeout(_editorTimer); _editorTimer = setTimeout(renderEditor, 80); }
+function renderEditor() {
+  if (S.step !== 3 || !S.doc) return;
+  const b = build('editor');
+  S.lastBuild = b;
+  if (S.editorRT) S.editorRT.destroy();
+  S.editorRT = mountRuntime($('#host3'), b.text, { editor: true });
+  layoutStage();
+  if (S.editorRT) bindEditorEvents(S.editorRT.svg);
+}
+function layoutStage() {
+  const isEd = S.step === 3;
+  const stage = isEd ? $('#stage3') : $('#stage4'), inner = isEd ? $('#inner3') : $('#inner4');
+  if (!stage || !S.doc) return;
+  const vb = outVB();
+  const W = stage.clientWidth - (isEd ? 60 : 80), H = stage.clientHeight - (isEd ? 60 : 80);
+  let sc;
+  if (!isEd && S.pvSize === 'real') sc = Math.min((+S.widget.width || vb.w) / vb.w, (+S.widget.height || vb.h) / vb.h);
+  else sc = Math.min(W / vb.w, H / vb.h) * (isEd ? S.zoom : 1);
+  sc = Math.max(0.05, sc);
+  if (!isEd && S.pvSize === 'real') { inner.style.width = (+S.widget.width || vb.w) + 'px'; inner.style.height = (+S.widget.height || vb.h) + 'px'; }
+  else { inner.style.width = Math.round(vb.w * sc) + 'px'; inner.style.height = Math.round(vb.h * sc) + 'px'; }
+  if (isEd) { $('#zl').textContent = Math.round(S.zoom * 100) + '%'; drawBoxes(); }
+}
+function zoomBy(f) { S.zoom = Math.max(0.2, Math.min(8, S.zoom * f)); layoutStage(); }
+function setBg(c) {
+  S.bg = c;
+  ['#stage3', '#stage4', '#inner3', '#inner4'].forEach(s => { const el = $(s); el.classList.remove('bg-light', 'bg-dark', 'bg-grid'); el.classList.add(c); });
+  $$('[data-bg]').forEach(b => b.classList.toggle('on', b.dataset.bg === c));
+}
+function hitId(target, svg) {
+  let n = target;
+  while (n && n !== svg) {
+    const id = n.getAttribute && n.getAttribute('id');
+    if (id && S.layerMap.has(id)) return id;
+    n = n.parentNode;
+  }
+  return null;
+}
+let _drag = null;
+function bindEditorEvents(svg) {
+  svg.addEventListener('click', e => { if (_drag && _drag.moved) return; const id = hitId(e.target, svg); select(id); });
+  svg.addEventListener('mousemove', e => { if (_drag) return; const id = hitId(e.target, svg); showHover(id, e); });
+  svg.addEventListener('mouseleave', () => showHover(null));
+  svg.addEventListener('mousedown', e => {
+    const id = hitId(e.target, svg);
+    if (!id || id !== S.selected) return;
+    const node = docNode(id);
+    if (!node || node.localName !== 'text' || node.getAttribute('transform')) return;
+    const rn = svg.querySelector('[id="' + CSS.escape(id) + '"]');
+    const m = rn && rn.parentNode.getScreenCTM ? rn.parentNode.getScreenCTM() : null;
+    if (!m) return;
+    e.preventDefault();
+    const inv = m.inverse();
+    const pt = (cx, cy) => ({ x: inv.a * cx + inv.c * cy + inv.e, y: inv.b * cx + inv.d * cy + inv.f });
+    _drag = { id, rn, node, start: pt(e.clientX, e.clientY), x0: parseFloat(node.getAttribute('x')) || 0, y0: parseFloat(node.getAttribute('y')) || 0, pt, moved: false };
+  });
+}
+document.addEventListener('mousemove', e => {
+  if (!_drag) return;
+  const p = _drag.pt(e.clientX, e.clientY);
+  const nx = r1(_drag.x0 + p.x - _drag.start.x), ny = r1(_drag.y0 + p.y - _drag.start.y);
+  if (Math.abs(p.x - _drag.start.x) + Math.abs(p.y - _drag.start.y) > 0.5) _drag.moved = true;
+  _drag.rn.setAttribute('x', nx); _drag.rn.setAttribute('y', ny);
+  _drag.node.setAttribute('x', nx); _drag.node.setAttribute('y', ny);
+  drawBoxes();
+});
+document.addEventListener('mouseup', () => {
+  if (!_drag) return;
+  const moved = _drag.moved;
+  setTimeout(() => { _drag = null; }, 0);
+  if (moved) { measure(); scheduleEditor(); }
+});
+function boxFor(id, inner) {
+  if (!S.editorRT || !id) return null;
+  const n = S.editorRT.svg.querySelector('[id="' + CSS.escape(id) + '"]');
+  if (!n || !n.getBoundingClientRect) return null;
+  const r = n.getBoundingClientRect(), ir = inner.getBoundingClientRect();
+  if (!r.width && !r.height) return null;
+  return { x: r.left - ir.left, y: r.top - ir.top, w: r.width, h: r.height };
+}
+function place(div, b) { if (!b) { div.style.display = 'none'; return; } Object.assign(div.style, { display: 'block', left: b.x + 'px', top: b.y + 'px', width: Math.max(2, b.w) + 'px', height: Math.max(2, b.h) + 'px' }); }
+function drawBoxes() { if (S.step !== 3) return; place($('#sel'), boxFor(S.selected, $('#inner3'))); }
+function showHover(id, ev) {
+  const b = id && id !== S.selected ? boxFor(id, $('#inner3')) : null;
+  place($('#hov'), b);
+  const tip = $('#hovtip');
+  if (id && b) { tip.style.display = 'block'; tip.textContent = elLabel(id, true) + ' — klik untuk memilih'; tip.style.left = b.x + 'px'; tip.style.top = b.y + 'px'; }
+  else tip.style.display = 'none';
+}
+function hoverLayer(id) { showHover(id); }
+window.addEventListener('resize', () => { if (S.step === 3 || S.step === 4) layoutStage(); });
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (S.step === 3 || S.step === 4) layoutStage(); }); ro.observe(document.getElementById('stage3')); ro.observe(document.getElementById('stage4')); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $$('.modal-bg.show').forEach(m => m.classList.remove('show')); if (S.step === 3 && document.activeElement === document.body) select(null); } });
+
+/* text element added by the builder */
+function addTextHere() {
+  if (!S.doc) return;
+  const id = createTextEl(S.selected);
+  const p = pickParam(['Float', 'Integer']) || pickParam(['Boolean', 'String']) || autoParam(['Float', 'Integer'], 'Nilai');
+  const e = newEffect('text', id, { param: p, mode: isBoolParam(p) ? 'bool' : 'number' });
+  S.effects.push(e);
+  S.openEff = e.uid;
+  select(id);
+  scheduleEditor();
+  toast('Teks nilai ditambahkan — seret di kanvas untuk memindahkan', 'ok');
+}
+function createTextEl(anchorId) {
+  const root = S.doc.documentElement, vb = docVB();
+  let x = vb.x + vb.w / 2, y = vb.y + vb.h / 2, size = Math.max(6, r1(Math.min(vb.w, vb.h) * 0.14));
+  const inf = anchorId && S.info[anchorId];
+  if (inf && inf.rbb && inf.rbb.w > 0) { x = r1(inf.rbb.x + inf.rbb.w / 2); y = r1(inf.rbb.y + inf.rbb.h / 2); size = Math.max(6, r1(Math.min(size, Math.max(inf.rbb.h * 0.35, 6)))); }
+  const t = S.doc.createElementNS(NS.svg, 'text');
+  const id = '__a' + (S.autoSeq++);
+  t.setAttribute('id', id);
+  t.setAttribute('x', r1(x)); t.setAttribute('y', r1(y));
+  t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'middle');
+  t.setAttribute('font-family', 'Arial, sans-serif'); t.setAttribute('font-size', size); t.setAttribute('font-weight', '700'); t.setAttribute('fill', '#263238');
+  t.textContent = '0.0';
+  root.appendChild(t);
+  S.created.add(id);
+  indexLayers(); measure();
+  return id;
+}
+function deleteCreated(id) {
+  const n = docNode(id); if (n) n.remove();
+  S.created.delete(id);
+  S.effects = S.effects.filter(e => e.el !== id);
+  indexLayers(); measure();
+  select(null); scheduleEditor();
+}
+function setTextAttr(id, a, v) {
+  const n = docNode(id); if (!n) return;
+  if (v === '' || v == null) n.removeAttribute(a); else n.setAttribute(a, v);
+  measure(); scheduleEditor();
+}
+
+/* ---------- inspector ---------- */
+function effectOk(e) {
+  const c = e.cfg, has = n => S.params.some(p => p.name === n);
+  if (['color'].includes(e.type)) return c.mode === 'onoff' ? (c.trig.kind === 'always' || has(c.trig.param)) : has(c.param);
+  if (c.trig) return c.trig.kind === 'always' || has(c.trig.param);
+  return has(c.param);
+}
+function trigText(t) {
+  if (!t) return '';
+  if (t.kind === 'always') return 'selalu';
+  if (!t.param) return '…';
+  const L = pLabel(t.param);
+  return { on: `${L} ON`, off: `${L} OFF`, alarm: `${L} alarm`, cmp: `${L} ${({ '>': '>', '>=': '≥', '<': '<', '<=': '≤', '==': '=', '!=': '≠' })[t.op] || t.op} ${t.val}` }[t.kind] || L;
+}
+function describe(e) {
+  if (!effectOk(e)) return '<span class="bad">⚠ Pilih parameter</span>';
+  const c = e.cfg, P = c.param ? pLabel(c.param) : '';
+  const sw = col => `<span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${toHex(col)};vertical-align:-1px;border:1px solid rgba(0,0,0,.15)"></span>`;
+  switch (e.type) {
+    case 'color': return c.mode === 'onoff' ? `${sw(c.onColor)} saat ${h(trigText(c.trig))}` : c.mode === 'threshold' ? `Warna sesuai batas nilai ${h(P)}` : `Color Condition dari ${h(P)}`;
+    case 'blink': return `Kedip saat ${h(trigText(c.trig))}`;
+    case 'spin': return `Putar saat ${h(trigText(c.trig))}${c.speedParam ? ', kecepatan ' + h(pLabel(c.speedParam)) : ''}`;
+    case 'level': return `Level dari ${h(P)} (${({ up: 'naik', down: 'turun', right: 'ke kanan', left: 'ke kiri' })[c.dir]})`;
+    case 'flow': return `Mengalir saat ${h(trigText(c.trig))}`;
+    case 'move': return `Bergeser mengikuti ${h(P)}`;
+    case 'visible': return `${c.show === 'hide' ? 'Sembunyi' : 'Tampil'} saat ${h(trigText(c.trig))}`;
+    case 'pulse': return `Berdenyut saat ${h(trigText(c.trig))}`;
+    case 'text': return `Menampilkan ${h(P)}`;
+    case 'click': return `${({ details: 'Buka detail', toggle: 'Toggle', set: 'Kirim nilai ke', input: 'Input nilai' })[c.action]} ${h(P)}`;
+  }
+  return '';
+}
+function renderInspector() {
+  const box = $('#insp');
+  if (!S.doc) { box.innerHTML = ''; return; }
+  const id = S.selected;
+  if (!id) {
+    $('#insp-title').textContent = 'Efek & animasi';
+    const list = S.effects.map(e => `<div class="it" onclick="S.openEff='${e.uid}';select('${e.el}')">${fxIcon(e.type, 14)}<div><b>${h(elLabel(e.el, true))}</b><span>${FX[e.type].name} · ${describe(e)}</span></div></div>`).join('');
+    box.innerHTML = `<div class="insp">
+      <div class="hint blue"><b>Pilih bagian gambar</b> dengan klik di kanvas atau di daftar kiri. Lalu tambahkan efek seperti warna, kedip, putar, level, atau aliran.</div>
+      <h4>Semua efek (${S.effects.length})</h4>
+      <div class="allfx">${list || '<div class="muted" style="font-size:13px">Belum ada efek.</div>'}</div>
+    </div>`;
+    return;
+  }
+  const L = S.layerMap.get(id);
+  $('#insp-title').textContent = elLabel(id, true);
+  const crumbs = []; let x = L;
+  while (x) { crumbs.unshift(x.id); x = x.parent ? S.layerMap.get(x.parent) : null; }
+  const mine = S.effects.filter(e => e.el === id);
+  const isText = L.tag === 'text', isG = GROUPISH.has(L.tag);
+  const avail = FX_ORDER.filter(t => !(t === 'click' && mine.some(e => e.type === 'click')) && !(t === 'text' && isText && mine.some(e => e.type === 'text')));
+  let html = `<div class="crumbs">${crumbs.map((c, i) => i === crumbs.length - 1 ? `<b style="color:var(--text)">${h(elLabel(c, true))}</b>` : `<a onclick="select('${c}')">${h(elLabel(c, true))}</a> ›`).join(' ')}</div><div class="insp">`;
+  if (isG) html += `<div class="hint" style="margin-top:8px">Ini <b>grup</b> berisi ${L.kids.length} bagian. Efek pada grup berlaku ke seluruh isinya (mis. seluruh baling-baling berputar).</div>`;
+  if (S.created.has(id)) html += `<div class="row" style="margin:8px 0"><button class="btn xs danger" onclick="deleteCreated('${id}')">${icon('trash', 14)}Hapus teks ini</button><span class="muted" style="font-size:12px">Seret teks di kanvas untuk memindahkan</span></div>`;
+  html += `<h4>Efek pada bagian ini (${mine.length})</h4>`;
+  if (!mine.length) html += `<div class="muted" style="font-size:13px;margin-bottom:6px">Belum ada. Pilih efek di bawah.</div>`;
+  mine.forEach(e => {
+    const open = S.openEff === e.uid;
+    html += `<div class="eff ${open ? 'open' : ''}"><div class="eff-h" onclick="toggleEff('${e.uid}')">${fxIcon(e.type, 15)}<div class="tt"><b>${FX[e.type].name}</b><span>${describe(e)}</span></div><button class="iconbtn" title="Hapus efek" onclick="event.stopPropagation();delEffect('${e.uid}')">${icon('trash', 15)}</button><span class="faint">${icon(open ? 'chevD' : 'chevR', 15)}</span></div>${open ? `<div class="eff-b">${effectForm(e)}</div>` : ''}</div>`;
+  });
+  html += presetSection(id, mine.length);
+  html += `<h4>Tambah efek</h4><div class="fxgrid">${avail.map(t => `<button class="fxc" onclick="addEffect('${t}')">${fxIcon(t, 16)}<div><b>${t === 'text' && !isText ? 'Teks nilai' : FX[t].name}</b><span>${t === 'text' && !isText ? 'Tambah teks angka di sini' : FX[t].desc}</span></div></button>`).join('')}</div>`;
+  html += '</div>';
+  box.innerHTML = html;
+}
+function toggleEff(uid) { S.openEff = S.openEff === uid ? null : uid; renderInspector(); }
+function delEffect(uid) { S.effects = S.effects.filter(e => e.uid !== uid); renderInspector(); renderLayers(); scheduleEditor(); }
+
+function pickParam(types) { const p = S.params.find(p => p.types.some(t => types.includes(t))); return p ? p.name : ''; }
+function autoParam(types, label) {
+  const p = makeParam({ label, types: types.slice(), access: 'R' });
+  S.params.push(p); initSim(p); renderSimBar();
+  toast(`Parameter "${label}" dibuat otomatis — ubah namanya di langkah 2 bila perlu`, 'ok');
+  return p.name;
+}
+function pickOrCreate(types, label) { return pickParam(types) || autoParam(types, label); }
+function addEffect(type) {
+  let id = S.selected; if (!id) return;
+  const L = S.layerMap.get(id);
+  if (type === 'text' && L.tag !== 'text') { addTextHere(); return; }
+  const B = ['Boolean'], N = ['Float', 'Integer'];
+  const cfg = {};
+  if (type === 'color') {
+    const bp = pickParam(B), np = pickParam(N);
+    if (bp || !np) cfg.trig = { param: bp || autoParam(B, 'Status'), kind: 'on' };
+    else { cfg.mode = 'threshold'; cfg.param = np; cfg.trig = { param: np, kind: 'on' }; }
+    const inf = S.info[id] || {};
+    if (!paintNone(inf.fill)) cfg.offColor = toHex(inf.fill);
+  }
+  if (type === 'blink') { const bp = pickParam(B); if (bp) cfg.trig = { param: bp, kind: 'on' }; else { const np = pickParam(N); cfg.trig = np ? { param: np, kind: 'alarm' } : { param: autoParam(B, 'Alarm'), kind: 'on' }; } }
+  if (type === 'spin' || type === 'flow' || type === 'visible' || type === 'pulse') cfg.trig = { param: pickOrCreate(B, type === 'flow' ? 'Ada aliran' : 'Status jalan'), kind: 'on' };
+  if (type === 'level' || type === 'move') { cfg.param = pickOrCreate(N, type === 'level' ? 'Level' : 'Posisi'); const p = S.params.find(x => x.name === cfg.param); if (p) { cfg.min = p.simMin; cfg.max = p.simMax; } }
+  if (type === 'level' && L.tag !== 'rect' && !GROUPISH.has(L.tag)) cfg.liquid = true;
+  if (type === 'move') { const vb = docVB(); cfg.dx = r1(vb.w * 0.5); }
+  if (type === 'text') { cfg.param = pickParam(['Float', 'Integer']) || pickOrCreate(['Boolean'], 'Nilai'); if (isBoolParam(cfg.param)) cfg.mode = 'bool'; }
+  if (type === 'click') cfg.param = S.params[0] ? S.params[0].name : autoParam(B, 'Status');
+  if (type === 'flow') { const inf = S.info[id] || {}; if (['line', 'polyline'].includes(L.tag) || (L.tag === 'path' && paintNone(inf.fill) && !paintNone(inf.stroke))) cfg.mode = 'stroke'; }
+  const e = newEffect(type, id, cfg);
+  S.effects.push(e);
+  S.openEff = e.uid;
+  renderInspector(); renderLayers(); scheduleEditor();
+}
+
+/* =====================================================================
+   PRESET EFEK — kumpulan efek siap pakai, bisa disimpan sendiri
+   ===================================================================== */
+const PRESET_KEY = 'swb-presets';
+const BOOL = ['Boolean'], NUMS = ['Float', 'Integer'];
+const PRESETS = [
+  { id: 'b-spin', name: 'Putar saat jalan', desc: 'Kipas / impeller berputar saat status ON', params: [{ key: '$1', label: 'Status jalan', types: BOOL }],
+    effects: [{ type: 'spin', cfg: { trig: { param: '$1', kind: 'on' } } }] },
+  { id: 'b-spin-speed', name: 'Putar dengan kecepatan', desc: 'Berputar saat ON, cepatnya ikut nilai kecepatan', params: [{ key: '$1', label: 'Status jalan', types: BOOL }, { key: '$2', label: 'Kecepatan', types: NUMS }],
+    effects: [{ type: 'spin', cfg: { trig: { param: '$1', kind: 'on' }, speedParam: '$2', speedMax: 100, dur: 0.5 } }] },
+  { id: 'b-lamp', name: 'Lampu status hijau', desc: 'Hijau saat ON, abu-abu saat OFF', params: [{ key: '$1', label: 'Status', types: BOOL }],
+    effects: [{ type: 'color', cfg: { mode: 'onoff', trig: { param: '$1', kind: 'on' }, onColor: '#43A047', offColor: '#9E9E9E', offOriginal: false } }] },
+  { id: 'b-alarm', name: 'Alarm merah berkedip', desc: 'Merah & berkedip saat alarm ON', params: [{ key: '$1', label: 'Alarm', types: BOOL }],
+    effects: [{ type: 'color', cfg: { mode: 'onoff', trig: { param: '$1', kind: 'on' }, onColor: '#E53935' } }, { type: 'blink', cfg: { trig: { param: '$1', kind: 'on' }, useColor: false } }] },
+  { id: 'b-alarm-sm', name: 'Alarm dari SmartICS', desc: 'Berkedip merah saat tag HiHi/Hi/Lo/LoLo', params: [{ key: '$1', label: 'Nilai', types: NUMS }],
+    effects: [{ type: 'blink', cfg: { trig: { param: '$1', kind: 'alarm' }, useColor: true, color: '#E53935' } }] },
+  { id: 'b-valve', name: 'Valve buka/tutup + klik', desc: 'Hijau buka, merah tutup; klik untuk toggle', params: [{ key: '$1', label: 'Valve buka', types: BOOL, access: 'R/W' }],
+    effects: [{ type: 'color', cfg: { mode: 'onoff', trig: { param: '$1', kind: 'on' }, onColor: '#43A047', offColor: '#E53935', offOriginal: false } }, { type: 'click', cfg: { param: '$1', action: 'toggle' } }] },
+  { id: 'b-motor', name: 'Motor jalan & trip', desc: 'Hijau saat jalan, kedip merah saat trip', params: [{ key: '$1', label: 'Motor jalan', types: BOOL }, { key: '$2', label: 'Motor trip', types: BOOL }],
+    effects: [{ type: 'color', cfg: { mode: 'onoff', trig: { param: '$1', kind: 'on' }, onColor: '#43A047' } }, { type: 'blink', cfg: { trig: { param: '$2', kind: 'on' }, useColor: true, color: '#E53935' } }] },
+  { id: 'b-level', name: 'Level tangki + angka', desc: 'Isi naik-turun sesuai level, plus teks nilai %', params: [{ key: '$1', label: 'Level', types: NUMS }],
+    effects: [{ type: 'level', cfg: { param: '$1', min: 0, max: 100, dir: 'up' } }, { type: 'text', cfg: { param: '$1', decimals: 1, unit: 'static', unitText: '%' } }] },
+  { id: 'b-thresh', name: 'Warna sesuai batas nilai', desc: 'Hijau normal, kuning ≥ 50, merah ≥ 80', params: [{ key: '$1', label: 'Nilai', types: NUMS }],
+    effects: [{ type: 'color', cfg: { mode: 'threshold', param: '$1' } }] },
+  { id: 'b-flow', name: 'Aliran pipa', desc: 'Animasi aliran saat ada aliran', params: [{ key: '$1', label: 'Ada aliran', types: BOOL }],
+    effects: [{ type: 'flow', cfg: { trig: { param: '$1', kind: 'on' } } }] },
+  { id: 'b-text', name: 'Teks nilai + satuan', desc: 'Angka dari tag dengan satuan dari SmartICS', params: [{ key: '$1', label: 'Nilai', types: NUMS }],
+    effects: [{ type: 'text', cfg: { param: '$1', decimals: 1, unit: 'param' } }] },
+  { id: 'b-show', name: 'Tampil saat aktif', desc: 'Bagian ini hanya muncul saat status ON', params: [{ key: '$1', label: 'Status', types: BOOL }],
+    effects: [{ type: 'visible', cfg: { trig: { param: '$1', kind: 'on' }, show: 'show' } }] }
+];
+function customPresets() { try { const a = JSON.parse(localStorage.getItem(PRESET_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function storeCustomPresets(a) {
+  try { localStorage.setItem(PRESET_KEY, JSON.stringify(a)); return true; }
+  catch (e) { toast('Browser menolak menyimpan preset — pakai tombol Ekspor untuk menyimpan ke file', 'err'); return false; }
+}
+function allPresets() { return customPresets().map(p => Object.assign({ custom: true }, p)).concat(PRESETS); }
+const P_KEYS = ['param', 'trig.param', 'speedParam'];
+
+function presetSection(id, nMine) {
+  const list = allPresets();
+  const item = p => `<button class="psi" onclick="openApplyPreset('${h(p.id)}')" title="Pasang ke bagian ini"><span class="pic">${[...new Set(p.effects.map(x => x.type))].slice(0, 3).map(t => fxIcon(t, 13)).join('')}</span><span class="tx"><b>${h(p.name)}${p.custom ? ' <span class="tag">Milik saya</span>' : ''}</b><span class="d">${h(p.desc || p.effects.map(x => FX[x.type].name).join(' + '))}</span></span>${p.custom ? `<span class="iconbtn x" title="Hapus preset" onclick="event.stopPropagation();delPreset('${h(p.id)}')">${icon('trash', 14)}</span>` : ''}</button>`;
+  const open = S.presetOpen !== false;
+  let s = `<h4 style="display:flex;align-items:center;gap:6px;cursor:pointer" onclick="S.presetOpen=${open ? 'false' : 'true'};renderInspector()">${icon(open ? 'chevD' : 'chevR', 14)}Preset efek <span class="faint" style="font-weight:400">(sekali klik)</span></h4>`;
+  if (!open) return s;
+  s += `<div class="pslist">${list.map(item).join('')}</div>`;
+  s += `<div class="pstools">${nMine ? `<button class="btn xs" onclick="openSavePreset('${id}')">${icon('plus', 13)}Simpan efek bagian ini jadi preset</button>` : ''}<button class="btn xs ghost" onclick="exportPresets()">Ekspor</button><button class="btn xs ghost" onclick="$('#preset-file').click()">Impor</button></div>`;
+  return s;
+}
+
+/* --- apply --- */
+let _ap = null;
+function openApplyPreset(pid) {
+  const pr = allPresets().find(p => p.id === pid);
+  if (!pr || !S.selected) return;
+  _ap = { pr, el: S.selected, map: {} };
+  pr.params.forEach(sl => {
+    const fit = S.params.filter(p => p.types.some(t => sl.types.includes(t)));
+    const byLabel = fit.find(p => p.label.toLowerCase() === String(sl.label).toLowerCase());
+    _ap.map[sl.key] = (byLabel || fit[0] || {}).name || '__new';
+  });
+  $('#ps-title').textContent = 'Pasang preset: ' + pr.name;
+  renderApplyPreset();
+  openModal('m-preset');
+}
+function renderApplyPreset() {
+  const pr = _ap.pr;
+  const slots = pr.params.map(sl => {
+    const T = PTYPES[sl.types[0]] || PTYPES.Float;
+    const cur = _ap.map[sl.key];
+    let o = S.params.map(p => { const fit = p.types.some(t => sl.types.includes(t)); return `<option value="${h(p.name)}" ${p.name === cur ? 'selected' : ''}>${h(p.label)} · ${PTYPES[p.types[0]] ? PTYPES[p.types[0]].name : p.types[0]}${fit ? '' : ' (tipe kurang cocok)'}</option>`; }).join('');
+    o += `<option value="__new" ${cur === '__new' ? 'selected' : ''}>＋ Buat baru: "${h(sl.label)}"</option>`;
+    return `<div class="slot"><div class="sh"><span class="tag ${sl.types[0]}">${T.name}</span><b>${h(sl.label)}</b>${sl.access && sl.access !== 'R' ? `<span class="faint">· akses ${sl.access}</span>` : ''}</div><select class="in" onchange="_ap.map['${sl.key}']=this.value">${o}</select></div>`;
+  }).join('');
+  $('#ps-body').innerHTML = `<div class="hint blue">Dipasang ke <b>${h(elLabel(_ap.el, true))}</b>: ${pr.effects.map(x => fxIcon(x.type, 12) + ' ' + FX[x.type].name).join(', ')}.</div>${slots ? `<div class="fl" style="margin-bottom:6px">Hubungkan ke parameter</div>${slots}` : ''}`;
+  $('#ps-ok').textContent = 'Pasang preset';
+  $('#ps-ok').onclick = confirmApplyPreset;
+}
+function presetSub(cfg, map) {
+  P_KEYS.forEach(k => { const v = getPath(cfg, k); if (typeof v === 'string' && v.startsWith('$')) setPath(cfg, k, map[v] || ''); });
+  return cfg;
+}
+function confirmApplyPreset() {
+  const { pr, el } = _ap;
+  const map = {};
+  pr.params.forEach(sl => {
+    let n = _ap.map[sl.key];
+    if (!n || n === '__new') { const p = makeParam({ label: sl.label, types: sl.types.slice(), access: sl.access || 'R' }); S.params.push(p); initSim(p); n = p.name; }
+    else if (sl.access && sl.access !== 'R') { const p = S.params.find(x => x.name === n); if (p && p.access === 'R') p.access = sl.access; }
+    map[sl.key] = n;
+  });
+  const L = S.layerMap.get(el);
+  let textEl = null, last = null;
+  pr.effects.forEach(x => {
+    const cfg = presetSub(clone(x.cfg || {}), map);
+    let target = el;
+    if (x.type === 'text' && L.tag !== 'text') { textEl = textEl || createTextEl(el); target = textEl; }
+    if (x.type === 'text' && cfg.param && cfg.mode == null) cfg.mode = isBoolParam(cfg.param) ? 'bool' : 'number';
+    if (x.type === 'level' && cfg.liquid == null) cfg.liquid = L.tag !== 'rect' && !GROUPISH.has(L.tag);
+    if (x.type === 'flow' && cfg.mode == null) { const inf = S.info[el] || {}; if (['line', 'polyline'].includes(L.tag) || (L.tag === 'path' && paintNone(inf.fill) && !paintNone(inf.stroke))) cfg.mode = 'stroke'; }
+    if (x.type === 'click' || x.type === 'text') S.effects = S.effects.filter(e => !(e.el === target && e.type === x.type));
+    if (false) S.effects = S.effects.filter(e => !(e.el === target && e.type === 'click'));
+    if (x.type === 'color' && cfg.mode === 'onoff' && cfg.offColor == null) { const inf = S.info[target] || {}; if (!paintNone(inf.fill)) cfg.offColor = toHex(inf.fill); }
+    const e = newEffect(x.type, target, cfg);
+    S.effects.push(e); if (target === el) last = e;
+  });
+  closeModal('m-preset');
+  S.openEff = last ? last.uid : null;
+  renderSimBar(); select(el); scheduleEditor();
+  toast(`Preset "${pr.name}" dipasang${textEl ? ' (teks nilai ditambahkan — seret untuk memindahkan)' : ''}`, 'ok');
+}
+
+/* --- save --- */
+function openSavePreset(id) {
+  const mine = S.effects.filter(e => e.el === id);
+  if (!mine.length) return;
+  _ap = { save: id };
+  $('#ps-title').textContent = 'Simpan sebagai preset';
+  const names = [];
+  mine.forEach(e => effectParams(e).forEach(n => { if (!names.includes(n)) names.push(n); }));
+  $('#ps-body').innerHTML = `<div class="f"><span class="fl">Nama preset</span><input class="in" id="ps-name" maxlength="60" placeholder="misal: Pompa standar pabrik" value=""></div>
+    <div class="f"><span class="fl">Keterangan <span class="faint">(opsional)</span></span><input class="in" id="ps-desc" maxlength="120" placeholder="misal: hijau jalan, kedip merah saat trip"></div>
+    <div class="hint">Disimpan: ${mine.map(e => fxIcon(e.type, 12) + ' ' + FX[e.type].name).join(', ')}.<br>Parameter jadi “slot” yang dipilih ulang saat dipasang: ${names.map(n => '<b>' + h(pLabel(n)) + '</b>').join(', ') || '—'}.</div>
+    <small class="muted">Preset tersimpan di browser ini dan muncul untuk semua widget berikutnya. Pakai Ekspor untuk memindahkan ke komputer lain.</small>`;
+  $('#ps-ok').textContent = 'Simpan preset';
+  $('#ps-ok').onclick = confirmSavePreset;
+  openModal('m-preset');
+  setTimeout(() => $('#ps-name').focus(), 50);
+}
+function confirmSavePreset() {
+  const id = _ap.save, name = $('#ps-name').value.trim();
+  if (!name) { toast('Isi nama preset dulu', 'err'); $('#ps-name').focus(); return; }
+  const mine = S.effects.filter(e => e.el === id);
+  const keyOf = {}, params = [];
+  mine.forEach(e => effectParams(e).forEach(n => {
+    if (keyOf[n]) return;
+    const p = S.params.find(x => x.name === n); if (!p) return;
+    keyOf[n] = '$' + (params.length + 1);
+    params.push({ key: keyOf[n], label: p.label, types: p.types.slice(), access: p.access || 'R' });
+  }));
+  const effects = mine.map(e => {
+    const cfg = clone(e.cfg);
+    P_KEYS.forEach(k => { const v = getPath(cfg, k); if (typeof v === 'string' && v) setPath(cfg, k, keyOf[v] || ''); });
+    return { type: e.type, cfg };
+  });
+  const list = customPresets();
+  list.unshift({ id: 'c' + Date.now().toString(36), name, desc: $('#ps-desc').value.trim(), params, effects });
+  if (storeCustomPresets(list)) { closeModal('m-preset'); toast(`Preset "${name}" disimpan`, 'ok'); renderInspector(); }
+}
+function delPreset(pid) {
+  const list = customPresets(), p = list.find(x => x.id === pid);
+  if (!p || !confirm(`Hapus preset "${p.name}"?`)) return;
+  if (storeCustomPresets(list.filter(x => x.id !== pid))) renderInspector();
+}
+function exportPresets() {
+  const list = customPresets();
+  if (!list.length) { toast('Belum ada preset buatan sendiri untuk diekspor', 'err'); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ smarticsPresets: 1, presets: list }, null, 2)], { type: 'application/json' }));
+  a.download = 'preset-efek-widget.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function importPresets(input) {
+  const f = input.files[0]; input.value = '';
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = ev => {
+    try {
+      const o = JSON.parse(ev.target.result);
+      const arr = (Array.isArray(o) ? o : o.presets || []).filter(p => p && p.name && Array.isArray(p.effects) && p.effects.every(x => FX[x.type]));
+      if (!arr.length) throw new Error('kosong');
+      const list = customPresets();
+      arr.forEach(p => { p.params = Array.isArray(p.params) ? p.params : []; delete p.custom; if (!p.id || list.some(x => x.id === p.id)) p.id = 'c' + Math.random().toString(36).slice(2, 9); list.push(p); });
+      if (storeCustomPresets(list)) { toast(`${arr.length} preset diimpor`, 'ok'); renderInspector(); }
+    } catch (e) { toast('File preset tidak valid', 'err'); }
+  };
+  rd.readAsText(f);
+}
+
+/* ---- form controls ---- */
+function upd(uid, key, val, kind, rerender) {
+  const e = S.effects.find(x => x.uid === uid); if (!e) return;
+  if (kind === 'num') { val = parseFloat(val); if (isNaN(val)) val = 0; }
+  if (kind === 'bool') val = !!val;
+  setPath(e.cfg, key, val);
+  if (e.type === 'text' && key === 'param' && val) { if (isBoolParam(val)) e.cfg.mode = 'bool'; else if (e.cfg.mode === 'bool') e.cfg.mode = 'number'; }
+  if (rerender) renderInspector();
+  else { const hd = $(`.eff.open .eff-h .tt span`); if (hd) hd.innerHTML = describe(e); }
+  renderLayers(); scheduleEditor();
+  if (S.step === 4) renderStep4(true);
+}
+const F = {
+  row: (label, ctl, hint) => `<div class="f"><span class="fl">${label}</span>${ctl}${hint ? `<small>${hint}</small>` : ''}</div>`,
+  seg: (e, key, opts, label, hint) => F.row(label, `<div class="seg">${opts.map(([v, l]) => `<button class="${String(getPath(e.cfg, key)) === String(v) ? 'on' : ''}" onclick="upd('${e.uid}','${key}',${typeof v === 'string' ? `'${v}'` : v},'${typeof v === 'number' ? 'num' : typeof v === 'boolean' ? 'bool' : ''}',true)">${l}</button>`).join('')}</div>`, hint),
+  num: (e, key, label, hint, attrs = '') => F.row(label, `<input class="in" type="number" ${attrs} value="${h(getPath(e.cfg, key))}" onchange="upd('${e.uid}','${key}',this.value,'num')">`, hint),
+  text: (e, key, label, ph, hint) => F.row(label, `<input class="in" value="${h(getPath(e.cfg, key))}" placeholder="${h(ph || '')}" onchange="upd('${e.uid}','${key}',this.value)">`, hint),
+  color: (e, key, label, hint) => F.row(label, `<div class="row"><input type="color" class="sw" value="${toHex(getPath(e.cfg, key))}" oninput="upd('${e.uid}','${key}',this.value)"><input class="in grow mono" value="${toHex(getPath(e.cfg, key))}" onchange="upd('${e.uid}','${key}',this.value,'',true)"></div>`, hint),
+  check: (e, key, label, rerender) => `<label class="chk"><input type="checkbox" ${getPath(e.cfg, key) ? 'checked' : ''} onchange="upd('${e.uid}','${key}',this.checked,'bool',${!!rerender})"><span>${label}</span></label>`,
+  param: (e, key, label, types, opt, hint) => {
+    const cur = getPath(e.cfg, key) || '';
+    const ok = !cur || S.params.some(p => p.name === cur);
+    let o = `<option value="">${opt ? '— tidak dipakai —' : '— pilih parameter —'}</option>`;
+    S.params.forEach(p => { const fit = !types || p.types.some(t => types.includes(t)); o += `<option value="${h(p.name)}" ${p.name === cur ? 'selected' : ''}>${h(p.label)} · ${PTYPES[p.types[0]] ? PTYPES[p.types[0]].name : p.types[0]}${fit ? '' : ' (tipe kurang cocok)'}</option>`; });
+    if (!ok) o += `<option selected value="${h(cur)}">${h(cur)} (tidak ada)</option>`;
+    o += `<option value="__new">＋ Buat parameter baru…</option>`;
+    return F.row(label, `<select class="in" onchange="pickParamFor('${e.uid}','${key}',this,'${(types || []).join(',')}')">${o}</select>`, hint);
+  },
+  trig: (e, key, label) => {
+    const t = getPath(e.cfg, key);
+    const kinds = [['on', 'Saat ON / bernilai (true, ≠0)'], ['off', 'Saat OFF (false / 0)'], ['cmp', 'Saat nilai memenuhi syarat…'], ['alarm', 'Saat parameter ALARM (dari SmartICS)'], ['always', 'Selalu aktif']];
+    let s = `<div class="f"><span class="fl">${label}</span>`;
+    s += `<select class="in" style="margin-bottom:6px" onchange="upd('${e.uid}','${key}.kind',this.value,'',true)">${kinds.map(([v, l]) => `<option value="${v}" ${t.kind === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+    if (t.kind !== 'always') {
+      const cur = t.param || '';
+      let o = `<option value="">— pilih parameter —</option>` + S.params.map(p => `<option value="${h(p.name)}" ${p.name === cur ? 'selected' : ''}>${h(p.label)} · ${PTYPES[p.types[0]] ? PTYPES[p.types[0]].name : p.types[0]}</option>`).join('') + `<option value="__new">＋ Buat parameter baru…</option>`;
+      s += `<select class="in" onchange="pickParamFor('${e.uid}','${key}.param',this,'${t.kind === 'cmp' ? 'Float,Integer' : t.kind === 'alarm' ? 'Float,Integer,Boolean' : 'Boolean'}')">${o}</select>`;
+      if (t.kind === 'cmp') s += `<div class="row" style="margin-top:6px"><span class="muted" style="font-size:12.5px">nilai</span><select class="in" style="width:80px" onchange="upd('${e.uid}','${key}.op',this.value)">${[['>', '>'], ['>=', '≥'], ['<', '<'], ['<=', '≤'], ['==', '='], ['!=', '≠']].map(([v, l]) => `<option value="${v}" ${t.op === v ? 'selected' : ''}>${l}</option>`).join('')}</select><input class="in grow" type="number" value="${h(t.val)}" onchange="upd('${e.uid}','${key}.val',this.value,'num')"></div>`;
+      if (t.kind === 'alarm') s += `<small>Aktif bila tag sedang HiHi / Hi / Lo / LoLo (analog) atau Alarm (digital) sesuai konfigurasi alarm di SmartICS.</small>`;
+    }
+    return s + '</div>';
+  },
+  expose: (e, what) => F.check(e, 'expose', `${what} bisa diubah di SmartICS <span class="faint">(muncul di panel Properties)</span>`, true)
+};
+function pickParamFor(uid, key, sel, types) {
+  if (sel.value === '__new') {
+    const e = S.effects.find(x => x.uid === uid);
+    sel.value = getPath(e.cfg, key) || '';
+    const tps = types ? types.split(',').filter(Boolean) : ['Float'];
+    openNewParam(tps, '', name => upd(uid, key, name, '', true));
+    return;
+  }
+  upd(uid, key, sel.value, '', true);
+}
+function effectForm(e) {
+  const c = e.cfg, u = e.uid;
+  const L = S.layerMap.get(e.el) || {};
+  const isG = GROUPISH.has(L.tag);
+  let s = '';
+  switch (e.type) {
+    case 'color':
+      s += F.seg(e, 'mode', [['onoff', 'ON/OFF'], ['threshold', 'Batas nilai'], ['resolver', 'Atur di SmartICS']], 'Cara menentukan warna');
+      if (c.mode === 'onoff') {
+        s += F.trig(e, 'trig', 'Kapan warna aktif?');
+        s += F.color(e, 'onColor', 'Warna saat aktif');
+        s += F.check(e, 'offOriginal', 'Saat tidak aktif, pakai warna asli gambar', true);
+        if (!c.offOriginal) s += F.color(e, 'offColor', 'Warna saat tidak aktif');
+      } else if (c.mode === 'threshold') {
+        s += F.param(e, 'param', 'Nilai dari parameter', ['Float', 'Integer']);
+        s += `<div class="f"><span class="fl">Aturan warna <span class="faint" style="font-weight:400">(dicek dari atas)</span></span>`;
+        (c.rows || []).forEach((r, i) => {
+          s += `<div class="trow"><span class="muted">Jika</span><select class="in" style="width:62px" onchange="rowUpd('${u}',${i},'op',this.value)">${[['>=', '≥'], ['>', '>'], ['<=', '≤'], ['<', '<'], ['==', '=']].map(([v, l]) => `<option value="${v}" ${r.op === v ? 'selected' : ''}>${l}</option>`).join('')}</select><input class="in" style="width:72px" type="number" value="${h(r.val)}" onchange="rowUpd('${u}',${i},'val',+this.value)"><span class="muted">→</span><input type="color" class="sw sm" value="${toHex(r.color)}" oninput="rowUpd('${u}',${i},'color',this.value)"><button class="iconbtn" onclick="rowDel('${u}',${i})">✕</button></div>`;
+        });
+        s += `<button class="btn xs" onclick="rowAdd('${u}')">＋ Tambah batas</button></div>`;
+        s += F.check(e, 'elseOriginal', 'Selain itu, pakai warna asli gambar', true);
+        if (!c.elseOriginal) s += F.color(e, 'elseColor', 'Warna normal (selain itu)');
+      } else {
+        s += `<div class="hint">Memakai fitur <b>Color Condition</b> bawaan SmartICS (seperti widget asli). Pengguna bisa menambah aturan warna sendiri di panel Properties.</div>`;
+        s += F.param(e, 'param', 'Parameter', null);
+        s += F.color(e, 'minColor', 'Warna default nilai rendah / OFF');
+        s += F.color(e, 'maxColor', 'Warna default nilai tinggi / ON');
+      }
+      s += F.seg(e, 'target', [['fill', 'Isi'], ['stroke', 'Garis tepi'], ['both', 'Keduanya']], 'Bagian yang diwarnai', isG ? 'Diterapkan ke setiap bentuk di dalam grup.' : '');
+      if (c.mode !== 'resolver') s += F.expose(e, 'Warna' + (c.mode === 'threshold' ? ' & batas' : ''));
+      break;
+    case 'blink':
+      s += F.trig(e, 'trig', 'Berkedip saat');
+      s += F.seg(e, 'speed', [['lambat', 'Lambat'], ['normal', 'Normal'], ['cepat', 'Cepat']], 'Kecepatan');
+      s += F.seg(e, 'soft', [[false, 'Kedip tegas'], [true, 'Berdenyut halus']], 'Gaya');
+      s += F.check(e, 'useColor', 'Ubah warna saat berkedip (warna alarm)', true);
+      if (c.useColor) { s += F.color(e, 'color', 'Warna alarm'); s += F.expose(e, 'Warna alarm'); }
+      break;
+    case 'spin':
+      s += F.trig(e, 'trig', 'Berputar saat');
+      s += F.param(e, 'speedParam', 'Kecepatan dari parameter (opsional)', ['Float', 'Integer'], true, 'Kosongkan bila kecepatan tetap.');
+      if (c.speedParam) s += F.num(e, 'speedMax', 'Nilai pada kecepatan penuh', 'Misal 100 (%) atau 1500 (rpm).');
+      s += F.num(e, 'dur', c.speedParam ? 'Waktu 1 putaran pada kecepatan penuh (detik)' : 'Waktu 1 putaran (detik)', 'Makin kecil makin cepat.', 'step="0.1" min="0.1"');
+      s += F.seg(e, 'dir', [['cw', '↻ Searah jarum jam'], ['ccw', '↺ Berlawanan']], 'Arah');
+      s += F.row('Titik pusat putaran', `<div class="row"><div class="pivot">${[0, 50, 100].map(y => [0, 50, 100].map(x => `<button class="${+c.ox === x && +c.oy === y ? 'on' : ''}" title="${x}% ${y}%" onclick="upd('${u}','ox',${x},'num');upd('${u}','oy',${y},'num',true)"></button>`).join('')).join('')}</div><div class="grow"><div class="row"><span class="muted" style="font-size:12px;width:16px">X</span><input class="in sm grow" type="number" value="${c.ox}" onchange="upd('${u}','ox',this.value,'num',true)"><span class="muted">%</span></div><div class="row" style="margin-top:4px"><span class="muted" style="font-size:12px;width:16px">Y</span><input class="in sm grow" type="number" value="${c.oy}" onchange="upd('${u}','oy',this.value,'num',true)"><span class="muted">%</span></div></div></div>`, 'Persen dari kotak bagian ini. Tengah = 50% 50%.');
+      if (c.speedParam) s += F.expose(e, 'Kecepatan penuh');
+      break;
+    case 'level':
+      s += `<div class="hint">Pasang pada <b>bentuk cairan</b> (bagian dalam tangki/bar). Bentuk akan terisi sesuai nilai.</div>`;
+      s += F.param(e, 'param', 'Nilai level dari', ['Float', 'Integer']);
+      s += F.seg(e, 'range', [['fixed', 'Rentang tetap'], ['param', 'Skala tag (outMin–outMax)']], 'Rentang nilai');
+      if (c.range === 'fixed') s += F.row('Nilai kosong → penuh', `<div class="row"><input class="in grow" type="number" value="${c.min}" onchange="upd('${u}','min',this.value,'num')"><span class="muted">s/d</span><input class="in grow" type="number" value="${c.max}" onchange="upd('${u}','max',this.value,'num')"></div>`);
+      s += F.seg(e, 'dir', [['up', '⬆ Naik'], ['down', '⬇ Turun'], ['right', '➡ Kanan'], ['left', '⬅ Kiri']], 'Arah pengisian');
+      if (!isG) { s += F.check(e, 'liquid', 'Buat lapisan cairan baru dari bentuk ini', true); if (c.liquid) s += F.color(e, 'liquidColor', 'Warna cairan'); }
+      if (c.range === 'fixed') s += F.expose(e, 'Rentang min/maks');
+      break;
+    case 'flow':
+      s += F.trig(e, 'trig', 'Mengalir saat');
+      s += F.seg(e, 'mode', [['overlay', 'Garis aliran di tengah'], ['stroke', 'Garis bentuk putus-putus']], 'Tampilan aliran', c.mode === 'overlay' ? 'Cocok untuk pipa berbentuk kotak/isi.' : 'Cocok untuk pipa berupa garis (stroke).');
+      if (c.mode === 'overlay') { s += F.color(e, 'color', 'Warna aliran'); s += F.seg(e, 'orient', [['auto', 'Otomatis'], ['h', 'Horizontal'], ['v', 'Vertikal']], 'Arah pipa'); }
+      s += F.seg(e, 'speed', [['lambat', 'Lambat'], ['normal', 'Normal'], ['cepat', 'Cepat']], 'Kecepatan');
+      s += F.seg(e, 'dir', [['fwd', 'Maju →'], ['rev', '← Mundur']], 'Arah aliran');
+      if (c.mode === 'overlay') s += F.expose(e, 'Warna aliran');
+      break;
+    case 'move':
+      s += F.param(e, 'param', 'Posisi dari parameter', ['Float', 'Integer']);
+      s += F.seg(e, 'range', [['fixed', 'Rentang tetap'], ['param', 'Skala tag (outMin–outMax)']], 'Rentang nilai');
+      if (c.range === 'fixed') s += F.row('Nilai awal → akhir', `<div class="row"><input class="in grow" type="number" value="${c.min}" onchange="upd('${u}','min',this.value,'num')"><span class="muted">s/d</span><input class="in grow" type="number" value="${c.max}" onchange="upd('${u}','max',this.value,'num')"></div>`);
+      s += F.row('Jarak geser saat nilai akhir', `<div class="row"><span class="muted">X</span><input class="in grow" type="number" value="${c.dx}" onchange="upd('${u}','dx',this.value,'num')"><span class="muted">Y</span><input class="in grow" type="number" value="${c.dy}" onchange="upd('${u}','dy',this.value,'num')"></div>`, `Dalam satuan gambar (lebar gambar = ${r1(docVB().w)}).`);
+      s += F.check(e, 'smooth', 'Gerakan halus', true);
+      if (c.range === 'fixed') s += F.expose(e, 'Rentang min/maks');
+      break;
+    case 'visible':
+      s += F.seg(e, 'show', [['show', 'Tampil saat kondisi'], ['hide', 'Sembunyi saat kondisi']], 'Perilaku');
+      s += F.trig(e, 'trig', 'Kondisi');
+      break;
+    case 'pulse':
+      s += F.trig(e, 'trig', 'Berdenyut saat');
+      s += F.seg(e, 'scale', [[1.05, 'Kecil'], [1.12, 'Sedang'], [1.25, 'Besar']], 'Besar denyut');
+      s += F.seg(e, 'speed', [['lambat', 'Lambat'], ['normal', 'Normal'], ['cepat', 'Cepat']], 'Kecepatan');
+      break;
+    case 'text': {
+      s += F.param(e, 'param', 'Tampilkan nilai dari', null);
+      s += F.seg(e, 'mode', [['number', 'Angka'], ['format', 'Format SmartICS'], ['bool', 'Teks ON/OFF'], ['alias', 'Nama tag']], 'Format tampilan', c.mode === 'format' ? 'Memakai format() SmartICS: desimal &amp; satuan mengikuti konfigurasi tag.' : '');
+      if (c.mode === 'number') {
+        s += F.num(e, 'decimals', 'Jumlah desimal', '', 'min="0" max="6"');
+        s += F.seg(e, 'unit', [['none', 'Tanpa satuan'], ['static', 'Satuan sendiri'], ['param', 'Dari tag (eu)']], 'Satuan');
+        if (c.unit === 'static') s += F.text(e, 'unitText', 'Teks satuan', 'misal: °C, bar, %, m³/h');
+      }
+      if (c.mode === 'bool') s += F.row('Teks saat ON / OFF', `<div class="row"><input class="in grow" value="${h(c.trueText)}" onchange="upd('${u}','trueText',this.value)"><input class="in grow" value="${h(c.falseText)}" onchange="upd('${u}','falseText',this.value)"></div>`);
+      s += F.text(e, 'prefix', 'Teks di depan (opsional)', 'misal: Suhu:');
+      const n = docNode(e.el);
+      if (n) {
+        s += `<h4 style="margin-top:6px">Tampilan teks</h4>`;
+        s += `<div class="grid2"><div class="f"><span class="fl">Ukuran huruf</span><input class="in" type="number" step="0.5" value="${h(n.getAttribute('font-size') || '')}" onchange="setTextAttr('${e.el}','font-size',this.value)"></div><div class="f"><span class="fl">Warna</span><div class="row"><input type="color" class="sw" value="${toHex(n.getAttribute('fill') || '#000')}" onchange="setTextAttr('${e.el}','fill',this.value)"></div></div></div>`;
+        s += `<div class="f"><span class="fl">Perataan</span><div class="seg">${[['start', 'Kiri'], ['middle', 'Tengah'], ['end', 'Kanan']].map(([v, l]) => `<button class="${(n.getAttribute('text-anchor') || 'start') === v ? 'on' : ''}" onclick="setTextAttr('${e.el}','text-anchor','${v}');renderInspector()">${l}</button>`).join('')}</div></div>`;
+        s += `<label class="chk"><input type="checkbox" ${/bold|[6-9]00/.test(n.getAttribute('font-weight') || '') ? 'checked' : ''} onchange="setTextAttr('${e.el}','font-weight',this.checked?'700':'400')"><span>Tebal</span></label>`;
+      }
+      break;
+    }
+    case 'click':
+      s += F.param(e, 'param', 'Parameter', null);
+      s += F.seg(e, 'action', [['details', 'Buka detail'], ['toggle', 'Toggle ON/OFF'], ['set', 'Kirim nilai'], ['input', 'Input nilai']], 'Saat diklik', ({ details: 'Membuka jendela detail tag (openDetails).', toggle: 'Membalik nilai 0↔1 seperti Toggle Button. Akses tag otomatis R/W.', set: 'Menulis nilai tetap seperti Command Button. Akses tag otomatis R/W.', input: 'Membuka dialog isi nilai seperti Command Input. Akses tag otomatis R/W.' })[c.action]);
+      if (c.action === 'set') s += F.num(e, 'value', 'Nilai yang dikirim');
+      break;
+  }
+  return s;
+}
+function rowUpd(uid, i, k, v) { const e = S.effects.find(x => x.uid === uid); e.cfg.rows[i][k] = v; scheduleEditor(); }
+function rowAdd(uid) { const e = S.effects.find(x => x.uid === uid); const last = e.cfg.rows[e.cfg.rows.length - 1]; e.cfg.rows.push({ op: '>=', val: last ? last.val - 10 : 50, color: '#1D6FE8' }); renderInspector(); scheduleEditor(); }
+function rowDel(uid, i) { const e = S.effects.find(x => x.uid === uid); e.cfg.rows.splice(i, 1); if (e.names) Object.keys(e.names).filter(k => k.startsWith('rows.')).forEach(k => delete e.names[k]); renderInspector(); scheduleEditor(); }
+
+/* =====================================================================
+   SIMULATION
+   ===================================================================== */
+function renderSimBar() {
+  const box = $('#simbar'); if (!box) return;
+  if (!S.params.length) { box.innerHTML = '<span class="muted" style="font-size:12.5px">Belum ada parameter</span>'; return; }
+  box.innerHTML = S.params.map(p => `<div class="sc" title="${h(p.label)}"><b>${h(p.label.length > 16 ? p.label.slice(0, 15) + '…' : p.label)}</b>${simCtl(p, true)}</div>`).join('');
+}
+function simCtl(p, compact) {
+  const s = S.sim[p.name] || {}; const t = p.types[0];
+  const n = h(p.name);
+  if (t === 'Boolean') return `<button class="sw-tg ${truthy(s.value) ? 'on' : ''}" data-sb="${n}" onclick="simSet('${n}', !truthy(S.sim['${n}'].value))"></button><span class="v" data-sv="${n}" style="min-width:30px">${truthy(s.value) ? 'ON' : 'OFF'}</span>${compact ? '' : `<button class="mini ${s.auto ? 'on' : ''}" data-sa="${n}" onclick="simAuto('${n}')">Auto</button>`}<button class="mini alarm ${s.alarm ? 'on' : ''}" data-sl="${n}" onclick="simAlarm('${n}')" title="Simulasikan status alarm SmartICS">Alarm</button>`;
+  if (t === 'String') return `<input class="in sm" style="width:${compact ? 110 : 200}px" value="${h(s.value)}" oninput="simSet('${n}',this.value)">`;
+  const step = t === 'Integer' ? 1 : r2(Math.max(0.01, (p.simMax - p.simMin) / 200));
+  return `<input type="range" min="${p.simMin}" max="${p.simMax}" step="${step}" value="${s.value}" data-sr="${n}" oninput="simSet('${n}',+this.value)"><span class="v" data-sv="${n}">${fmtSim(p, s.value)}</span>${compact ? '' : `<button class="mini ${s.auto ? 'on' : ''}" data-sa="${n}" onclick="simAuto('${n}')">Auto</button>`}<span class="alarmflag" data-sf="${n}">${alarmTxt(p.name)}</span>`;
+}
+function fmtSim(p, v) { return p.types[0] === 'Integer' ? Math.round(v) : r1(+v); }
+function alarmTxt(n) { const o = simParam(n); return o.fhihi ? 'HiHi' : o.flolo ? 'LoLo' : o.fhi ? 'Hi' : o.flo ? 'Lo' : ''; }
+function simSet(n, v) {
+  const p = S.params.find(x => x.name === n); if (!p) return;
+  if (p.types[0] === 'Integer') v = Math.round(v);
+  S.sim[n].value = v; notifyAll();
+}
+function simAuto(n) { S.sim[n].auto = !S.sim[n].auto; ensureDemoTimer(); syncSimControls(); }
+function simAlarm(n) { S.sim[n].alarm = !S.sim[n].alarm; notifyAll(); }
+function syncSimControls() {
+  S.params.forEach(p => {
+    const s = S.sim[p.name]; if (!s) return;
+    const n = CSS.escape(p.name);
+    $$(`[data-sr="${n}"]`).forEach(el => { if (document.activeElement !== el) el.value = s.value; });
+    $$(`[data-sv="${n}"]`).forEach(el => el.textContent = p.types[0] === 'Boolean' ? (truthy(s.value) ? 'ON' : 'OFF') : fmtSim(p, s.value));
+    $$(`[data-sb="${n}"]`).forEach(el => el.classList.toggle('on', truthy(s.value)));
+    $$(`[data-sa="${n}"]`).forEach(el => el.classList.toggle('on', !!s.auto));
+    $$(`[data-sl="${n}"]`).forEach(el => el.classList.toggle('on', !!s.alarm));
+    $$(`[data-sf="${n}"]`).forEach(el => el.textContent = alarmTxt(p.name));
+  });
+  const anyAuto = S.params.some(p => S.sim[p.name] && S.sim[p.name].auto);
+  [$('#demo3'), $('#demo4')].forEach(b => { if (!b) return; b.classList.toggle('on', anyAuto); b.textContent = anyAuto ? '■ Stop demo' : (b.id === 'demo4' ? '▶ Demo otomatis' : '▶ Demo'); });
+}
+function toggleDemo() {
+  const anyAuto = S.params.some(p => S.sim[p.name] && S.sim[p.name].auto);
+  S.params.forEach(p => { if (S.sim[p.name] && p.types[0] !== 'String') S.sim[p.name].auto = !anyAuto; });
+  ensureDemoTimer(); syncSimControls();
+}
+function stopDemo() { if (S.demo) clearInterval(S.demo); S.demo = null; }
+function ensureDemoTimer() {
+  const anyAuto = S.params.some(p => S.sim[p.name] && S.sim[p.name].auto);
+  if (!anyAuto) { stopDemo(); return; }
+  if (S.demo) return;
+  const t0 = performance.now();
+  S.demo = setInterval(() => {
+    const t = (performance.now() - t0) / 1000;
+    let any = false;
+    S.params.forEach((p, i) => {
+      const s = S.sim[p.name]; if (!s || !s.auto) return; any = true;
+      if (p.types[0] === 'Boolean') s.value = Math.floor((t + i * 1.3) / 2.5) % 2 === 0;
+      else if (p.types[0] !== 'String') { const f = 0.5 + 0.5 * Math.sin((t / 6 + i * 0.37) * Math.PI * 2); s.value = p.simMin + (p.simMax - p.simMin) * f; if (p.types[0] === 'Integer') s.value = Math.round(s.value); }
+    });
+    if (!any) { stopDemo(); return; }
+    notifyAll();
+  }, 120);
+}
+
+/* =====================================================================
+   STEP 4
+   ===================================================================== */
+function renderStep4(keepTab) {
+  const b = build('export');
+  S.lastBuild = b;
+  if (S.step === 4) {
+    if (S.pvRT) S.pvRT.destroy();
+    S.pvRT = mountRuntime($('#host4'), b.text, {});
+    layoutStage();
+  }
+  $$('#szseg button').forEach(x => x.classList.toggle('on', x.dataset.sz === S.pvSize));
+  $('#simgrid').innerHTML = S.params.length ? S.params.map(p => `<div class="simcard"><div class="top"><span class="tag ${p.types[0]}">${PTYPES[p.types[0]] ? PTYPES[p.types[0]].name : p.types[0]}</span><b title="${h(p.label)}">${h(p.label)}</b></div><div class="ctl">${simCtl(p, false)}</div></div>`).join('') : '<div class="muted" style="font-size:13px">Widget ini belum punya parameter.</div>';
+  $('#simgrid').insertAdjacentHTML('beforeend', orientSimCard());
+  renderTab4();
+  syncSimControls();
+}
+function setPvSize(v) { S.pvSize = v; $$('#szseg button').forEach(x => x.classList.toggle('on', x.dataset.sz === v)); layoutStage(); }
+function setTab4(t) { S.tab4 = t; renderTab4(); }
+function checks(b) {
+  const out = [];
+  const W = S.widget;
+  const al = String(W.alias || '').trim();
+  out.push(al.length >= 1 && al.length <= 64 ? ['ok', 'Nama widget (Alias) 1–64 karakter'] : ['err', 'Nama widget (Alias) harus 1–64 karakter']);
+  out.push(+W.width > 0 && +W.height > 0 ? ['ok', `Ukuran default ${W.width} × ${W.height} px`] : ['err', 'Lebar/tinggi harus lebih dari 0']);
+  if (+W.minW > +W.width || +W.minH > +W.height) out.push(['warn', 'Ukuran minimum lebih besar dari ukuran default']);
+  const x = new DOMParser().parseFromString(b.text, 'image/svg+xml');
+  out.push(x.getElementsByTagName('parsererror').length ? ['err', 'XML tidak valid: ' + x.getElementsByTagName('parsererror')[0].textContent.slice(0, 120)] : ['ok', 'Struktur XML/SVG valid']);
+  let pj = null;
+  try { const srv = [...x.documentElement.children].find(c => c.localName === 'server'); pj = JSON.parse([...srv.children].find(c => c.localName === 'properties').textContent); out.push(['ok', `Blok <server> & <properties> valid (${pj.length} properti)`]); }
+  catch (e) { out.push(['err', 'JSON <properties> tidak valid']); }
+  if (pj) {
+    const names = pj.map(p => p.name);
+    const dup = names.filter((n, i) => names.indexOf(n) !== i);
+    const badn = names.filter(n => !n || n.length > 64);
+    out.push(dup.length || badn.length ? ['err', 'Nama properti ganda/tidak valid: ' + [...new Set([...dup, ...badn])].join(', ')] : ['ok', 'Nama properti unik']);
+  }
+  out.push(S.params.length ? ['ok', `${S.params.length} parameter siap dihubungkan ke tag`] : ['warn', 'Belum ada parameter — widget hanya gambar statis']);
+  const bad = [...x.querySelectorAll('*')].filter(n => ['style', 'script', 'foreignObject'].includes(n.localName)).map(n => n.localName);
+  if (bad.includes('script')) out.push(['err', 'Ada <script> di gambar. SmartICS tidak menjalankannya; hapus dulu dari file SVG.']);
+  if (bad.includes('style')) out.push(['warn', 'Gambar asli memakai <style> yang tidak bisa dijadikan atribut. SmartICS mengabaikannya, jadi warna atau animasinya bisa berbeda.']);
+  if (bad.includes('foreignObject')) out.push(['info', 'Template ini memakai teks yang menyesuaikan ukuran (foreignObject). Di preview posisinya hanya perkiraan.']);
+  const an = x.querySelectorAll('animate, animateTransform, animateMotion').length;
+  out.push(an > 10 ? ['warn', `${an} animasi dalam satu widget. Sebaiknya paling banyak 10 supaya dashboard tidak berat.`] : ['ok', `${an} animasi, ringan untuk dashboard`]);
+  if (pj && pj.some(p => p.name === 'state')) out.push(['err', 'Nama properti "state" dipakai SmartICS sendiri. Ganti namanya.']);
+  b.ctx.warn.forEach(w => out.push(['warn', w]));
+  b.ctx.note.forEach(w => out.push(['info', w]));
+  return out;
+}
+function renderTab4() {
+  $$('#tabs4 button').forEach(x => x.classList.toggle('on', x.dataset.t === S.tab4));
+  const b = S.lastBuild || build('export');
+  const ck = checks(b);
+  const ne = ck.filter(c => c[0] === 'err').length, nw = ck.filter(c => c[0] === 'warn').length;
+  const bd = $('#chkbadge'); bd.className = 'badge' + (ne ? ' e' : nw ? ' w' : ''); bd.textContent = ne || nw || '✓';
+  const box = $('#tab4');
+  const W = S.widget;
+  if (S.tab4 === 'set') {
+    box.innerHTML = `
+      <div class="f"><span class="fl">Nama widget (Alias)</span><input class="in" maxlength="64" value="${h(W.alias)}" onchange="setW('alias',this.value)"><small>Nama yang tampil di daftar Widgets SmartICS.</small></div>
+      <div class="grid2"><div class="f"><span class="fl">Lebar default (px)</span><input class="in" type="number" min="1" value="${W.width}" onchange="setW('width',+this.value)"></div><div class="f"><span class="fl">Tinggi default (px)</span><input class="in" type="number" min="1" value="${W.height}" onchange="setW('height',+this.value)"></div></div>
+      <div class="row" style="margin:-4px 0 12px"><button class="btn xs" onclick="fitRatio()">Samakan rasio dengan gambar</button><span class="muted" style="font-size:12px">rasio gambar ${r2(outVB().w / outVB().h)}</span></div>
+      <div class="grid2"><div class="f"><span class="fl">Lebar minimum</span><input class="in" type="number" min="1" value="${W.minW}" onchange="setW('minW',+this.value)"></div><div class="f"><span class="fl">Tinggi minimum</span><input class="in" type="number" min="1" value="${W.minH}" onchange="setW('minH',+this.value)"></div></div>
+      ${orientForm()}
+      <label class="chk"><input type="checkbox" ${W.tooltip ? 'checked' : ''} onchange="setW('tooltip',this.checked)"><span>Tampilkan tooltip saat kursor di atas widget</span></label>
+      <label class="chk"><input type="checkbox" ${W.embed ? 'checked' : ''} onchange="setW('embed',this.checked)"><span>Simpan data proyek di dalam file <span class="faint">(agar bisa dibuka &amp; diedit lagi di builder ini)</span></span></label>`;
+  } else if (S.tab4 === 'props') {
+    const rows = [];
+    S.params.forEach((p, i) => rows.push(`<div class="prow"><span class="tag ${p.types[0]}">Parameter</span><div class="pn"><input class="in" value="${h(p.label)}" onchange="S.params[${i}].label=this.value;S.params[${i}].labelEdited=true;renderStep4(true)"><small><code>${h(p.name)}</code> · ${p.types.join(', ')} · akses ${p.access}</small></div></div>`));
+    b.ctx.meta.forEach((m, i) => {
+      const pr = b.ctx.props[i];
+      if (m.kind === 'rot' || m.kind === 'face') { rows.push(`<div class="prow"><span class="tag">${m.kind === 'rot' ? 'Rotasi' : 'Pilihan'}</span><div class="pn"><b style="font-size:13px">${h(m.label)}</b><small><code>${h(pr.name)}</code> · ${m.kind === 'rot' ? 'diputar dari panel Properties (komponen Rotation)' : 'Hadap kanan / Hadap kiri'}</small></div></div>`); return; }
+      const e = S.effects.find(x => x.uid === m.uid);
+      let ctl = '';
+      if (m.kind === 'color') ctl = `<input type="color" class="sw sm" value="${toHex(getPath(e.cfg, m.key))}" onchange="upd('${m.uid}','${m.key}',this.value)">`;
+      else if (m.kind === 'num') ctl = `<input class="in" style="width:80px;height:30px" type="number" value="${h(getPath(e.cfg, m.key))}" onchange="upd('${m.uid}','${m.key}',this.value,'num')">`;
+      rows.push(`<div class="prow"><span class="tag">${({ color: 'Warna', num: 'Angka', resolver: 'Color Cond.' })[m.kind]}</span><div class="pn"><input class="in" value="${h(m.label)}" onchange="setPropLabel('${m.uid}','${m.key}',this.value)"><small><code>${h(pr.name)}</code></small></div>${ctl}</div>`);
+    });
+    S.passProps.forEach(p => rows.push(`<div class="prow"><span class="tag">Asli</span><div class="pn"><b style="font-size:13px">${h((S.passTrans && S.passTrans.enUs && S.passTrans.enUs[p.label]) || p.label || p.name)}</b><small><code>${h(p.name)}</code> · ${h(p.type)} · dari widget asli</small></div></div>`));
+    box.innerHTML = `<div class="hint">Daftar ini yang akan muncul di <b>panel Properties</b> SmartICS saat widget dipasang. Nama tampilan bisa diubah di sini.</div>${rows.join('') || '<div class="muted">Belum ada properti.</div>'}`;
+  } else if (S.tab4 === 'check') {
+    const icn = { ok: '✓', warn: '!', err: '✕', info: 'i' };
+    box.innerHTML = `<div class="hint ${ne ? 'warn' : 'blue'}">${ne ? `Ada ${ne} masalah yang perlu diperbaiki sebelum diunduh.` : nw ? 'Widget bisa diunduh. Ada beberapa catatan di bawah.' : 'Semua pemeriksaan lolos — widget siap diimport ke SmartICS.'}</div><div class="chk-list">${ck.map(([t, m]) => `<div class="ci"><span class="dot ${t}">${icn[t]}</span><div>${h(m)}</div></div>`).join('')}</div>`;
+  } else {
+    box.innerHTML = `<div class="row" style="margin-bottom:8px"><span class="muted" style="font-size:12.5px;flex:1">${(b.text.length / 1024).toFixed(1)} KB</span><button class="btn xs" onclick="copyCode()">Salin kode</button></div><textarea class="code" id="codebox" readonly spellcheck="false"></textarea>`;
+    $('#codebox').value = b.text;
+  }
+}
+function setPropLabel(uid, key, v) { const e = S.effects.find(x => x.uid === uid); e.labels = e.labels || {}; e.labels[key] = v; renderStep4(true); }
+function setW(k, v) {
+  S.widget[k] = v;
+  renderStepper();
+  renderStep4(true);
+}
+function orientForm() {
+  const W = S.widget, r = normRot(W.rot);
+  return `<div class="f orient"><span class="fl">Rotasi &amp; arah hadap di SmartICS</span>
+    ${hasOwnRotation() ? '<div class="hint">Widget asli ini sudah punya properti Rotasi sendiri, jadi rotasi dari builder tidak ditambahkan.</div>' : `<label class="chk"><input type="checkbox" ${W.rtRotate ? 'checked' : ''} onchange="setRt('rtRotate',this.checked)"><span>Properti <b>Rotasi</b> <span class="faint">(putar bebas dari panel Properties)</span></span></label>`}
+    <label class="chk"><input type="checkbox" ${W.rtFlip ? 'checked' : ''} onchange="setRt('rtFlip',this.checked)"><span>Properti <b>Arah hadap</b> <span class="faint">(Hadap kanan / Hadap kiri)</span></span></label>
+    ${rtRotOn() ? `<label class="chk"><input type="checkbox" ${W.rtSquare ? 'checked' : ''} onchange="setRt('rtSquare',this.checked)"><span>Bidang widget dibuat persegi <span class="faint">(agar gambar tidak terpotong saat diputar 90°)</span></span></label>` : ''}
+    <small>Coba hasilnya di panel "Simulasi" kiri bawah.</small></div>
+  <div class="f orient"><span class="fl">Orientasi awal <span class="faint">(tertanam di file)</span></span>
+    <div class="seg" style="margin-bottom:6px">${[0, 90, 180, 270].map(a => `<button class="${r === a ? 'on' : ''}" onclick="setRot(${a})">${a}°</button>`).join('')}</div>
+    <div class="row" style="margin-bottom:6px"><span class="muted" style="font-size:12.5px">Sudut lain</span><input class="in" style="width:90px" type="number" step="1" value="${r}" onchange="setRot(+this.value)"><span class="muted" style="font-size:12.5px">derajat, searah jarum jam</span></div>
+    <div class="seg" style="margin-bottom:6px"><button class="${!W.flipH ? 'on' : ''}" onclick="setFlip('flipH',false)">Hadap kanan (asli)</button><button class="${W.flipH ? 'on' : ''}" onclick="setFlip('flipH',true)">Hadap kiri (cermin)</button></div>
+    <label class="chk"><input type="checkbox" ${W.flipV ? 'checked' : ''} onchange="setFlip('flipV',this.checked)"><span>Balik atas-bawah</span></label>
+    <label class="chk"><input type="checkbox" ${W.uprightText ? 'checked' : ''} onchange="setW('uprightText',this.checked);refreshOrient()"><span>Teks tetap tegak &amp; terbaca <span class="faint">(tidak ikut diputar/dicermin)</span></span></label>
+    <small>Orientasi awal, langsung tertanam di file. Lebar &amp; tinggi default ikut menyesuaikan.</small></div>`;
+}
+function setRt(k, v) {
+  const old = outVB();
+  const sc = (+S.widget.width || old.w) / old.w;
+  S.widget[k] = !!v;
+  const nv = outVB();
+  if (nv.w !== old.w || nv.h !== old.h) { S.widget.width = Math.max(1, Math.round(nv.w * sc)); S.widget.height = Math.max(1, Math.round(nv.h * sc)); }
+  refreshOrient();
+}
+function setPv(k, v) { S[k] = v; notifyAll(); const l = $('#pvrot-v'); if (l) l.textContent = Math.round(S.pvRot || 0) + '°'; $$('[data-pvface]').forEach(b => b.classList.toggle('on', b.dataset.pvface === S.pvFace)); }
+function orientSimCard() {
+  const R = S.rtNames; if (!R || (!R.rot && !R.face)) return '';
+  return `<div class="simcard"><div class="top"><span class="tag">SmartICS</span><b>Rotasi &amp; arah hadap</b></div><div class="ctl">${R.rot ? `<input type="range" min="0" max="359" step="1" value="${S.pvRot || 0}" oninput="setPv('pvRot',+this.value)"><span class="v" id="pvrot-v">${Math.round(S.pvRot || 0)}°</span>` : ''}${R.face ? `<button class="mini ${S.pvFace !== 'left' ? 'on' : ''}" data-pvface="right" onclick="setPv('pvFace','right')">Kanan</button><button class="mini ${S.pvFace === 'left' ? 'on' : ''}" data-pvface="left" onclick="setPv('pvFace','left')">Kiri</button>` : ''}</div></div>`;
+}
+function setRot(v) {
+  const old = outVB(), nr = normRot(v); old.rot = S.widget.rot;
+  const sc = (+S.widget.width || old.w) / old.w;
+  S.widget.rot = nr;
+  const nv = outVB();
+  S.widget.width = Math.max(1, Math.round(nv.w * sc)); S.widget.height = Math.max(1, Math.round(nv.h * sc));
+  const odd = a => Math.round(a / 90) % 2 === 1;
+  if (odd(nr) !== odd(normRot(old.rot))) { const m = S.widget.minW; S.widget.minW = S.widget.minH; S.widget.minH = m; }
+  refreshOrient();
+}
+function rotBy(d) { setRot(normRot(S.widget.rot) + d); }
+function setFlip(k, v) { S.widget[k] = !!v; refreshOrient(); }
+function refreshOrient() {
+  renderOrientTb();
+  if (S.step === 3) renderEditor();
+  if (S.step === 4) renderStep4(true);
+}
+function renderOrientTb() {
+  const el = $('#orient-tb'); if (!el) return;
+  el.querySelector('.rl').textContent = normRot(S.widget.rot) + '°';
+  const b = el.querySelector('.fl2'); b.classList.toggle('on', !!S.widget.flipH); b.textContent = S.widget.flipH ? '⇋ Hadap kiri' : '⇋ Hadap kanan';
+}
+function fitRatio() { const vb = outVB(); S.widget.height = Math.max(1, Math.round(S.widget.width * vb.h / vb.w)); renderStep4(true); }
+function copyCode() {
+  const t = (S.lastBuild || build('export')).text;
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Kode disalin', 'ok')).catch(() => { const ta = $('#codebox'); ta.select(); document.execCommand('copy'); toast('Kode disalin', 'ok'); });
+}
+function download() {
+  const b = build('export');
+  const ck = checks(b);
+  const errs = ck.filter(c => c[0] === 'err');
+  if (errs.length) { S.tab4 = 'check'; renderTab4(); toast('Perbaiki dulu: ' + errs[0][1], 'err'); return; }
+  const name = (String(S.widget.alias || 'widget').trim().replace(/[\\/:*?"<>|]+/g, '_') || 'widget') + '.svg';
+  const blob = new Blob([b.text], { type: 'image/svg+xml' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  S.dlText = b.text;
+  toast('Widget diunduh: ' + name, 'ok');
+  const nb = $('.dl .next'); if (nb) nb.classList.add('primary');
+}
+function nextWidget() {
+  if (S.doc) {
+    let changed = true;
+    try { changed = S.dlText !== build('export').text; } catch (e) { }
+    if (changed && !confirm(S.dlText ? 'Ada perubahan setelah unduhan terakhir. Tetap mulai widget baru? (perubahan itu tidak tersimpan)' : 'Widget ini belum diunduh. Tetap mulai widget baru?')) return;
+  }
+  resetState();
+  S.fileName = '';
+  showHover(null); place($('#sel'), null);
+  const nb = $('.dl .next'); if (nb) nb.classList.remove('primary');
+  go(1);
+  renderStep1();
+  toast('Siap untuk widget berikutnya — pilih template atau unggah SVG. Preset efek Anda tetap tersimpan.', 'ok');
+}
+
+/* =====================================================================
+   INIT
+   ===================================================================== */
+$('#ic-help').innerHTML = icon('help', 16);
+$('#ic-upload').innerHTML = icon('upload', 26);
+$('#ic-addtext').innerHTML = icon('text', 16);
+$('#ic-sim').innerHTML = icon('sliders', 15);
+$('#ic-dl').innerHTML = icon('download', 18);
+renderTemplates();
+setBg('bg-light');
+go(1);
+
+/* =====================================================================
+   BRIDGE  (used by the Widget Library page that shows this builder)
+   ===================================================================== */
+const HOSTED = window.parent !== window && !!window.parent.SWL_HOST;
+let savedText = null;
+const stateText = () => S.doc ? JSON.stringify(projectData()) : '';
+window.SWB = {
+  templates(list) { list.forEach(t => { if (!TEMPLATES.some(x => x.id === t.id)) TEMPLATES.push(t); }); renderTemplates(); },
+  load(text, name) { const ok = loadSVGText(text, name); if (ok) savedText = stateText(); return ok; },
+  dirty: () => !!S.doc && stateText() !== savedText,
+  markSaved() { savedText = stateText(); },
+  empty: () => !S.doc,
+  /* the finished file, its problems and a still picture of what it looks like now */
+  result() {
+    if (!S.doc) return null;
+    const embed = S.widget.embed; S.widget.embed = true;   // a draft must open again with every effect
+    try {
+      const b = build('export'), alias = String(S.widget.alias || 'Widget').trim();
+      return { text: b.text, alias, errors: checks(b).filter(c => c[0] === 'err').map(c => c[1]), preview: still(b.text) };
+    } finally { S.widget.embed = embed; }
+  }
+};
+function still(text) {
+  const host = document.createElement('div');
+  host.style.cssText = 'position:absolute;left:-9999px;width:300px;height:300px';
+  document.body.appendChild(host);
+  const rt = mountRuntime(host, text, { editor: true });
+  let out = '';
+  if (rt) {
+    const c = rt.svg.cloneNode(true);
+    c.querySelectorAll('animate, animateTransform, animateMotion, foreignObject').forEach(n => n.remove());
+    c.setAttribute('xmlns', NS.svg);
+    out = new XMLSerializer().serializeToString(c).replace(/<!--[\s\S]*?-->/g, '');
+    rt.destroy();
+  }
+  host.remove();
+  return out;
+}
+if (HOSTED) document.body.classList.add('hosted');
+else window.addEventListener('beforeunload', e => { if (S.doc && S.effects.length) { e.preventDefault(); e.returnValue = ''; } });
+</script>
+</body>
+</html>
