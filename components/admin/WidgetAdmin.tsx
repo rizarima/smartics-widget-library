@@ -25,7 +25,7 @@ function makePreview(doc) {
   return new XMLSerializer().serializeToString(svg);
 }
 
-function parseWidget(file, text, t) {
+export function parseWidget(file: { name: string }, text: string, t) {
   const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
   if (doc.getElementsByTagName('parsererror').length) throw new Error(t('a.w.errSvg'));
   const pm = /<properties>([\s\S]*?)<\/properties>/.exec(text);
@@ -62,7 +62,7 @@ function PropsBox({ value, onChange, open }) {
   );
 }
 
-function UploadCard({ w, replaces, onChange, onRemove }) {
+export function UploadCard({ w, replaces, onChange, onRemove }) {
   const { t } = useLang();
   return (
     <div className="upl-card">
