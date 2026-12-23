@@ -8,7 +8,10 @@ window.__load = async ({ people = 10, seconds = 30, broken = 0, news = true } = 
   const storage = () => { const o = {}; Object.defineProperties(o, { getItem: { value: k => (Object.hasOwn(o, k) ? o[k] : null) }, setItem: { value: (k, v) => { o[k] = String(v); } }, removeItem: { value: k => { delete o[k]; } } }); return o; };
   const sleep = ms => new Promise(r => setTimeout(r, ms)), pick = a => a[Math.floor(Math.random() * a.length)];
   const net = { n: 0, ms: [], status: {}, broke: 0 }; let breaking = false;
+  // all people share one browser here (6 connections): the bundled files are fetched once, the database requests are all real
+  const files = new Map();
   const netFetch = async (u, o) => {
+    if (/\/data\/|previews|shards/.test(String(u))) { if (!files.has(String(u))) files.set(String(u), fetch(u, o)); return (await files.get(String(u))).clone(); }
     const q = String(u).includes('database/query'), kind = q && breaking && Math.random() < broken ? pick(['drop', 'late']) : '';
     if (kind === 'drop') { net.broke++; throw new TypeError('sengaja putus'); }
     const t = performance.now(), r = await fetch(u, o);

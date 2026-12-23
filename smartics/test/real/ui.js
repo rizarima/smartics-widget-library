@@ -93,23 +93,39 @@
 
   const slug = (run + '-widget').toLowerCase();
   await test('admin widget: unggah, cari, ubah, sembunyikan, tampilkan, hapus', async () => {
-    const name = `${run} widget`;
-    await a.to('/admin/widget'); a.file(await a.wait('.dropzone input[type=file]'), name + '.svg', svg(name), 'image/svg+xml');
-    try { await a.wait('.upl-list'); } catch (e) { throw new Error(e.message + ' | layar: ' + a.q('main').innerText.slice(0, 250)); } (await until(() => a.all('.card .actions button.btn-filled')[0], 'tombol simpan')).click();
+    const name = `${run} widget`; const mark = []; let t0 = Date.now(); const step = x => { mark.push(x + ' ' + (Date.now() - t0)); t0 = Date.now(); res.steps = mark; };
+    step('vis ' + document.visibilityState); await a.to('/admin/widget'); step('halaman ' + document.visibilityState); const inp = await a.wait('.dropzone input[type=file]'); step('input'); await sleep(window.__pause || 0); a.file(inp, name + '.svg', svg(name), 'image/svg+xml');
+    step('1');
+    try { await a.wait('.upl-list'); } catch (e) { throw new Error(e.message + ' | input masih ada: ' + inp.isConnected + ', sama: ' + (inp === a.q('.dropzone input[type=file]')) + ', file: ' + inp.files.length + ', hash: ' + a.w.location.hash + ', kartu: ' + a.all('.upl-card,.notice').map(x => x.innerText.slice(0, 80)).join(';')); } (await until(() => a.all('.card .actions button.btn-filled')[0], 'tombol simpan')).click();
+    step('2');
     await until(() => !a.q('.upl-list'), 'unggah selesai');
+    step('3');
     let r = await rows('swl_widgets', 'widget_name', name, ['slug', 'is_hidden']); must(r.length === 1, r.length + ' baris');
+    step('4');
     const s = r[0].slug;
+    step('5');
     a.type(a.q('.card .search input'), name); let tr = await a.row(name); await a.press('Ubah', tr); await a.wait('.modal textarea'); await a.wait('.modal table, .modal details, .modal .props');
+    step('6');
     a.type(a.q('.modal textarea'), 'deskripsi ' + run); a.q(SAVE).click(); await a.gone('.modal');
+    step('7');
     must((await rows('swl_widgets', 'slug', s, ['descr_text']))[0].descr_text === 'deskripsi ' + run, 'deskripsi');
+    step('8');
     tr = await a.row(name); await a.press('Sembunyikan', tr); await a.button('Tampilkan', await a.row(name));
+    step('9');
     await a.to('/widgets?q=' + encodeURIComponent(name)); must(!a.all('a.wcard').length, 'widget tersembunyi masih tampil');
+    step('10');
     await a.to('/admin/widget'); a.type(a.q('.card .search input'), name); await a.press('Tampilkan', await a.row(name)); await a.button('Sembunyikan', await a.row(name));
+    step('11');
     await a.to('/widgets?q=' + encodeURIComponent(name)); (await a.wait('a.wcard')).click(); await a.wait('a[href^="/api/v1/download"]');
+    step('12');
     a.saved.length = 0; a.q('a[href^="/api/v1/download"]').click(); await until(() => a.saved.length, 'unduhan'); must((await a.saved[0]).text.includes(name), 'isi unduhan beda');
+    step('13');
     await a.to('/admin/widget'); a.type(a.q('.card .search input'), name); (await a.row(name)).querySelector('button.btn-danger').click();
+    step('14');
     await until(() => !a.all('tbody tr').some(x => x.innerText.includes(name)), 'baris hilang');
+    step('15');
     must(!(await rows('swl_widgets', 'slug', s, ['slug'])).length, 'masih ada'); must((await rows('swl_widget_versions', 'slug', s, ['version_id'])).length >= 1, 'salinan lama tidak disimpan');
+    step('16');
   });
   await test('Buat Widget: semua template membuat file tanpa error', async () => {
     await a.to('/buat'); const b = await until(() => a.q('.mk iframe')?.contentWindow?.SWB && a.q('.mk iframe').contentWindow, 'builder');
