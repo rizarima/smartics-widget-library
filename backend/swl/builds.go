@@ -82,7 +82,7 @@ func sourceSvg(db *DB, slug string) string {
 func startBuild(me *User, partnerID, packageName string, slugs []string) (map[string]any, error) {
 	db := me.DB()
 	if !HasWatermarkSecret() {
-		return nil, errors.New("WATERMARK_SECRET belum diisi di Vercel env — set dulu sebelum build (lihat catatan di bawah tombol).")
+		return nil, errors.New("WATERMARK_SECRET belum diisi di pengaturan server. Isi dulu sebelum build.")
 	}
 	if partnerID == "" {
 		return nil, errors.New("Pilih partner dulu.")

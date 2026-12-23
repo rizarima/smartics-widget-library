@@ -9,7 +9,9 @@
     "seed": "node --env-file=.env.local scripts/seed.mjs",
     "typecheck": "tsc --noEmit",
     "dev:api": "go run ./backend/cmd/dev",
-    "test:api": "go vet ./... && go test ./..."
+    "test:api": "go vet ./... && go test ./...",
+    "build:web": "npm --prefix web ci && npm --prefix web run build",
+    "build:app": "npm run build:web && go build -trimpath -o ./ ./backend/cmd/widget-library"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

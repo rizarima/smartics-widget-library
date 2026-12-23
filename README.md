@@ -4,7 +4,31 @@ Website katalog widget SCADA SmartICS: dashboard, daftar widget (50 per halaman,
 
 Dibuat dengan **TypeScript** (React / Next.js 14, App Router) untuk frontend, **Go** untuk backend (Vercel Go Functions di folder `api/v1`, kode bersama di `backend/swl`), dan Supabase (database + login + storage). Tanpa Supabase pun website tetap jalan memakai data bawaan di folder `data/`, hanya login dan download yang nonaktif.
 
-## Jalankan di komputer
+## Aplikasi mandiri (satu program)
+
+Versi ini tidak bergantung pada SmartICS maupun Vercel. Layarnya React 19 + TypeScript (dibangun dengan Vite 7, CSS biasa) dan ditanam ke satu program Go, yang melayani layar sekaligus API. Data dan login tetap di Supabase yang sama dengan website.
+
+**Menjalankan**: taruh `widget-library.exe` dan `widget-library.env` (salin dari `widget-library.env.example`, isi kuncinya) di satu folder, jalankan programnya, lalu buka http://localhost:8080.
+
+**Membangun** (Node.js 20.19+ dan Go 1.22+):
+
+```bash
+npm run build:app                                     # hasil: widget-library (atau .exe di Windows)
+GOOS=windows GOARCH=amd64 go build -trimpath -o widget-library.exe ./backend/cmd/widget-library   # .exe dari Linux/Mac, setelah build:web
+```
+
+**Mengembangkan**: `go run ./backend/cmd/widget-library` di satu terminal, `npm --prefix web run dev` di terminal lain, lalu buka http://localhost:5173.
+
+| Bagian | Lokasi |
+|---|---|
+| Layar | `web/src/` |
+| Server, login, data halaman | `backend/server/`, `backend/cmd/widget-library/` |
+| Aturan API (sama dengan website Vercel) | `backend/swl/` |
+| Teks, aturan, dan gaya yang dipakai bersama website | `lib/`, `data/`, `app/globals.css` |
+
+Kalau **Confirm email** aktif di Supabase, tambahkan `<alamat aplikasi>/auth/callback` di Authentication → URL Configuration → Redirect URLs. Untuk dibuka dari komputer lain, isi `HOST=0.0.0.0` dan pakai HTTPS (`TLS_CERT` dan `TLS_KEY`, atau reverse proxy).
+
+## Website Next.js (Vercel): jalankan di komputer
 
 Perlu Node.js 20+ dan Go 1.22+.
 

@@ -3,3 +3,9 @@ node_modules
 .env*.local
 .vercel
 tsconfig.tsbuildinfo
+# standalone app
+/web/dist/*
+!/web/dist/.gitkeep
+widget-library.env
+/widget-library
+*.exe

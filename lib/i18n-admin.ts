@@ -1,6 +1,9 @@
 // UI text for the /admin pages: [Indonesian, English, Vietnamese]; merged into the main dictionary in lib/i18n.js
 export const ADMIN_D: Record<string, string[]> = {
   // shared
+  'app.loading': ['Memuat…', 'Loading…', 'Đang tải…'],
+  'app.error': ['Data tidak bisa dimuat: {msg}', 'The data could not be loaded: {msg}', 'Không tải được dữ liệu: {msg}'],
+  'app.retry': ['Coba lagi', 'Try again', 'Thử lại'],
   'a.title': ['Admin', 'Admin', 'Quản trị'],
   'a.gateTitle': ['Halaman admin', 'Admin page', 'Trang quản trị'],
   'a.gateNoDb': ['Database Supabase belum dihubungkan, jadi halaman admin belum bisa dipakai.', 'The Supabase database is not connected yet, so the admin pages cannot be used.', 'Cơ sở dữ liệu Supabase chưa được kết nối nên chưa thể dùng trang quản trị.'],
@@ -72,7 +75,7 @@ export const ADMIN_D: Record<string, string[]> = {
   'a.home.noActivity': ['Belum ada aktivitas tercatat.', 'No activity recorded yet.', 'Chưa ghi nhận hoạt động nào.'],
 
   // analytics
-  'a.an.lead': ['Login, download, dan asal akses (negara/kota berdasarkan IP — hanya akurat di produksi Vercel, bukan saat development lokal).', 'Logins, downloads and where they come from (country/city from the IP address; only accurate on Vercel production, not in local development).', 'Đăng nhập, lượt tải và nơi truy cập (quốc gia/thành phố theo IP; chỉ chính xác trên bản production Vercel, không chính xác khi chạy cục bộ).'],
+  'a.an.lead': ['Login, download, dan asal akses (negara/kota berdasarkan IP — lokasi hanya tercatat bila website dibuka lewat Vercel).', 'Logins, downloads and where they come from (country/city from the IP address; the location is only recorded when the site is opened through Vercel).', 'Đăng nhập, lượt tải và nơi truy cập (quốc gia/thành phố theo IP; vị trí chỉ được ghi lại khi mở website qua Vercel).'],
   'a.an.logins30': ['Login 30 hari ({n} total)', 'Logins, 30 days ({n} total)', 'Đăng nhập 30 ngày ({n} tổng)'],
   'a.an.downloads30': ['Download 30 hari ({n} total)', 'Downloads, 30 days ({n} total)', 'Lượt tải 30 ngày ({n} tổng)'],
   'a.an.usersLogin': ['User pernah login', 'Users who logged in', 'Người dùng đã đăng nhập'],
@@ -109,9 +112,9 @@ export const ADMIN_D: Record<string, string[]> = {
   'a.users.approved': ['{name} disetujui.', '{name} approved.', 'Đã duyệt {name}.'],
   'a.users.sendWaNote': [' Kirim notifikasinya lewat WhatsApp:', ' Send the notice via WhatsApp:', ' Gửi thông báo qua WhatsApp:'],
   'a.users.sendWa': ['Kirim WA ke {name}', 'WhatsApp {name}', 'Gửi WA cho {name}'],
-  'a.users.noGateway': ['Notifikasi dikirim dengan membuka WhatsApp Anda. Supaya terkirim otomatis, isi <code>FONNTE_TOKEN</code> di Vercel (lihat tutorial).', 'Notices are sent by opening your WhatsApp. To send them automatically, set <code>FONNTE_TOKEN</code> in Vercel (see the tutorial).', 'Thông báo được gửi bằng cách mở WhatsApp của bạn. Để gửi tự động, đặt <code>FONNTE_TOKEN</code> trên Vercel (xem hướng dẫn).'],
+  'a.users.noGateway': ['Notifikasi dikirim dengan membuka WhatsApp Anda. Supaya terkirim otomatis, isi <code>FONNTE_TOKEN</code> di pengaturan server (lihat tutorial).', 'Notices are sent by opening your WhatsApp. To send them automatically, set <code>FONNTE_TOKEN</code> in the server settings (see the tutorial).', 'Thông báo được gửi bằng cách mở WhatsApp của bạn. Để gửi tự động, đặt <code>FONNTE_TOKEN</code> trong cài đặt máy chủ (xem hướng dẫn).'],
   'a.users.created': ['User {email} dibuat sebagai {role}. Berikan email dan password-nya ke user tersebut.', 'User {email} created as {role}. Give the email and password to that user.', 'Đã tạo người dùng {email} với vai trò {role}. Hãy gửi email và mật khẩu cho người dùng đó.'],
-  'a.users.noServiceKey': ['Untuk menambah, reset password, atau menghapus user, isi <code>SUPABASE_SERVICE_ROLE_KEY</code> di Vercel (Settings &gt; Environment Variables), lalu redeploy.', 'To add users, reset passwords or delete users, set <code>SUPABASE_SERVICE_ROLE_KEY</code> in Vercel (Settings &gt; Environment Variables), then redeploy.', 'Để thêm, đặt lại mật khẩu hoặc xóa người dùng, đặt <code>SUPABASE_SERVICE_ROLE_KEY</code> trên Vercel (Settings &gt; Environment Variables) rồi deploy lại.'],
+  'a.users.noServiceKey': ['Untuk menambah, reset password, atau menghapus user, isi <code>SUPABASE_SERVICE_ROLE_KEY</code> di pengaturan server, lalu jalankan ulang.', 'To add users, reset passwords or delete users, set <code>SUPABASE_SERVICE_ROLE_KEY</code> in the server settings, then restart.', 'Để thêm, đặt lại mật khẩu hoặc xóa người dùng, đặt <code>SUPABASE_SERVICE_ROLE_KEY</code> trong cài đặt máy chủ rồi khởi động lại.'],
   'a.users.ownRole': ['Peran akun sendiri tidak bisa diubah', 'You cannot change your own role', 'Không thể tự đổi vai trò của mình'],
   'a.users.superOnly': ['Hanya superadmin yang bisa mengubah', 'Only a superadmin can change this', 'Chỉ superadmin mới đổi được'],
   'a.users.approve': ['Setujui', 'Approve', 'Duyệt'],
@@ -254,7 +257,7 @@ export const ADMIN_D: Record<string, string[]> = {
 
   // build manager
   'a.build.lead': ['Compile widget ber-watermark untuk partner — setiap SVG disisipi ID tersembunyi sebelum di-zip.', 'Compile watermarked widgets for a partner: every SVG gets a hidden ID before it is zipped.', 'Biên dịch widget có watermark cho đối tác: mỗi SVG được chèn một ID ẩn trước khi nén zip.'],
-  'a.build.noSecret': ['WATERMARK_SECRET belum diatur di Vercel env — tambahkan dulu (string acak panjang) sebelum build pertama.', 'WATERMARK_SECRET is not set in the Vercel env. Add it (a long random string) before the first build.', 'Chưa đặt WATERMARK_SECRET trong env Vercel. Hãy thêm (một chuỗi ngẫu nhiên dài) trước lần build đầu tiên.'],
+  'a.build.noSecret': ['WATERMARK_SECRET belum diatur di pengaturan server. Tambahkan dulu (string acak panjang) sebelum build pertama.', 'WATERMARK_SECRET is not set in the server settings. Add it (a long random string) before the first build.', 'Chưa đặt WATERMARK_SECRET trong cài đặt máy chủ. Hãy thêm (một chuỗi ngẫu nhiên dài) trước lần build đầu tiên.'],
   'a.build.pickPartner': ['Pilih partner…', 'Choose a partner…', 'Chọn đối tác…'],
   'a.build.fromPkg': ['Isi dari package…', 'Fill from a package…', 'Lấy từ gói…'],
   'a.build.pkgOpt': ['{name} ({n} widget)', '{name} ({n} widgets)', '{name} ({n} widget)'],

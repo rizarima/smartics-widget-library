@@ -55,3 +55,6 @@ func AdminPhone() string {
 	}
 	return WhatsAppAdmin
 }
+
+// HasWhatsAppGateway: messages are sent automatically instead of through the admin's own WhatsApp.
+func HasWhatsAppGateway() bool { return os.Getenv("FONNTE_TOKEN") != "" }
