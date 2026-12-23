@@ -44,21 +44,29 @@ func readJSON(name string, out any) error {
 var (
 	bundledOnce sync.Once
 	bundled     map[string]Row
+	bundledList []Row
 )
 
 // BundledWidget is the built-in widget with this slug (from data/widgets.json), or nil.
 func BundledWidget(slug string) Row {
-	bundledOnce.Do(func() {
-		var list []Row
-		if err := readJSON("widgets.json", &list); err != nil {
-			fmt.Println("widgets.json:", err)
-		}
-		bundled = map[string]Row{}
-		for _, w := range list {
-			bundled[w.Str("slug")] = w
-		}
-	})
+	bundledOnce.Do(loadBundled)
 	return bundled[slug]
+}
+
+// BundledWidgets lists every built-in widget; callers must not change the rows.
+func BundledWidgets() []Row {
+	bundledOnce.Do(loadBundled)
+	return bundledList
+}
+
+func loadBundled() {
+	if err := readJSON("widgets.json", &bundledList); err != nil {
+		fmt.Println("widgets.json:", err)
+	}
+	bundled = map[string]Row{}
+	for _, w := range bundledList {
+		bundled[w.Str("slug")] = w
+	}
 }
 
 // shard of data/svg-shards for a slug; same hash as lib/data.ts

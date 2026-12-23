@@ -58,7 +58,8 @@ func Audit(db *DB, u *User, action, entity string, entityID any, summary string,
 	if len(details) > 0 {
 		row["details"] = details
 	}
-	if _, err := db.Insert("audit_log", row); err != nil {
+	// quiet: only admins may read audit_log, so reading the row back would fail for everyone else
+	if err := db.InsertQuiet("audit_log", row); err != nil {
 		log.Println("audit:", err)
 	}
 }

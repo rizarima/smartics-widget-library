@@ -1,0 +1,2 @@
+/* additions for the standalone app; the main styles are shared in app/globals.css */
+:root { --font: "Inter Variable", "Roboto", system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }

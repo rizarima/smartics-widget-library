@@ -19,7 +19,11 @@ var httpClient = &http.Client{Timeout: 25 * time.Second}
 
 func supabaseURL() string { return strings.TrimRight(os.Getenv("NEXT_PUBLIC_SUPABASE_URL"), "/") }
 func anonKey() string     { return os.Getenv("NEXT_PUBLIC_SUPABASE_ANON_KEY") }
-func serviceKey() string  { return os.Getenv("SUPABASE_SERVICE_ROLE_KEY") }
+
+// AnonKey is the public key: reads with it see what every visitor may see.
+func AnonKey() string { return anonKey() }
+
+func serviceKey() string { return os.Getenv("SUPABASE_SERVICE_ROLE_KEY") }
 
 // HasSupabase is false when the database is not connected (the site then runs on bundled data only).
 func HasSupabase() bool { return supabaseURL() != "" && anonKey() != "" }
@@ -39,7 +43,7 @@ func UserDB(accessToken string) *DB { return &DB{token: accessToken, apikey: ano
 // AdminDB uses the service-role key; only for actions that need it (user accounts, cron).
 func AdminDB() (*DB, error) {
 	if !HasServiceKey() {
-		return nil, errors.New("SUPABASE_SERVICE_ROLE_KEY belum diisi di Vercel, jadi user belum bisa ditambah dari sini.")
+		return nil, errors.New("SUPABASE_SERVICE_ROLE_KEY belum diisi di pengaturan server, jadi user belum bisa ditambah dari sini.")
 	}
 	return &DB{token: serviceKey(), apikey: serviceKey()}, nil
 }
@@ -160,12 +164,26 @@ func (db *DB) Count(table string, q Q) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	cr := h.Get("Content-Range") // "0-0/12" or "*/12"
+	return totalOf(h), nil
+}
+
+// SelectCount is Select plus the exact number of rows that match without limit/offset.
+func (db *DB) SelectCount(table string, q Q, out any) (int, error) {
+	data, h, err := db.do("GET", "/rest/v1/"+table+"?"+q.encode(), nil, http.Header{"Prefer": {"count=exact"}})
+	if err != nil {
+		return 0, err
+	}
+	return totalOf(h), json.Unmarshal(data, out)
+}
+
+// totalOf reads the total from a Content-Range header: "0-0/12" or "*/12".
+func totalOf(h http.Header) int {
 	var n int
+	cr := h.Get("Content-Range")
 	if i := strings.LastIndex(cr, "/"); i >= 0 {
 		fmt.Sscan(cr[i+1:], &n)
 	}
-	return n, nil
+	return n
 }
 
 // Insert adds one row or a slice of rows and returns what the database stored.
